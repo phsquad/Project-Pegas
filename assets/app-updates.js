@@ -6,7 +6,7 @@ const snapshotKey='pm11-update-session-v1';
 function updateText(t){$('uiUpdateInfo').textContent='Версия: '+appRelease+' · '+t}
 function showUpdate(t){$('updateBar').hidden=false;$('updateMessage').textContent=t}
 function editorHasDraft(){const el=$('schemaEditor');return !!el&&el.value!==J(current,null,2)}
-function canAutoApply(){return !labWorker&&!labBusy&&!editorHasDraft()&&!referenceIsOpen()&&!settingsIsOpen()&&!document.hidden&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)&&Date.now()-lastInteraction>15000&&Date.now()>deferredUntil}
+function canAutoApply(){return !labWorker&&!labBusy&&!editorHasDraft()&&!referenceIsOpen()&&!settingsIsOpen()&&!studioIsOpen()&&!document.hidden&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)&&Date.now()-lastInteraction>15000&&Date.now()>deferredUntil}
 function saveUpdateSession(){
  try{localStorage.setItem('basepraktika-v1',J({current,settings:cfg()}))}catch{return false}
  try{sessionStorage.setItem(snapshotKey,J({tab,selectedData,pyTab,labQuery,helpQuery,helpCategory,helpPage,onlyFavorites,search:$('search').value,category:$('category').value,scroll:window.scrollY,draft:tab==='editor'?$('schemaEditor')?.value:null,referenceQuery,referenceCategory,referencePage,referenceOnlyFavorites}));return true}catch{return false}
