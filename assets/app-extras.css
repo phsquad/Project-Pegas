@@ -18,3 +18,9 @@
 .app-preview-table th,.app-preview-table td{text-align:left;padding:7px;border-bottom:1px solid var(--preview-soft);overflow-wrap:anywhere}.app-preview-table th{background:var(--preview-accent);color:#fff}.app-preview-table td{background:var(--preview-panel)}.app-preview-table tr:nth-child(even) td{background:var(--preview-alt)}
 .app-preview-status{font-size:10px;opacity:.75;margin-top:7px}.wiz-preview-nav .preview-current{outline:1px solid var(--preview-ink)}
 @media(max-width:680px){.feature-grid{grid-template-columns:1fr}.feature-heading{gap:4px}.app-feature-list{margin:8px 0}.feature-option{padding:7px}.wiz-preview .wiz-preview-body{display:flex;flex-direction:column}.wiz-preview .wiz-preview-nav{width:100%;min-width:0;display:flex;flex-wrap:wrap}.wiz-preview .wiz-preview-nav span{flex:1;min-width:0;overflow-wrap:anywhere}}
+.palette-swatches{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:400;margin:5px 0;min-width:0}
+.palette-pills{display:flex;gap:3px}.palette-pills>span{display:inline-block;width:23px;height:17px;border-radius:3px;border:1px solid #808080}
+.export-form{display:grid;gap:5px;margin-top:12px}.export-form small,#formatInfo{font-size:12px;line-height:1.45;font-weight:400;opacity:.85}
+.export-quick{flex-wrap:wrap;margin:7px 0 12px}.export-quick button{flex:1;min-width:0;white-space:normal}
+
+.wiz-fields{align-items:start}.wiz-fields label{align-content:start}

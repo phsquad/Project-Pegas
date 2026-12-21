@@ -46,13 +46,200 @@ value=function(f,i,t){
  return prof==='short'?f.label+' '+code.slice(0,4)+'-'+n:f.label+' — '+pick(demoCompany)+' '+code.slice(0,4)+'-'+n;
 };
 const projectPalettes={
- navy:['#f0f4fa','#ffffff','#20334c','#2459a6','#dae9ff','#e9eff8'],
- teal:['#eaf6f3','#ffffff','#143e39','#087d70','#c7efe6','#e1f4ef'],
- violet:['#f4effb','#ffffff','#35254c','#7450a8','#e6d9fc','#f2eafb'],
- forest:['#eff5eb','#ffffff','#263b26','#3f773e','#dbeacb','#e8f1e4'],
- amber:['#fcf3e5','#fffdf8','#493620','#a66016','#f5e1b5','#fbedd7'],
- dark:['#202735','#2a3445','#f1f5fb','#447bcc','#456082','#323d50']
+ "navy": [
+  "#f0f4fa",
+  "#ffffff",
+  "#20334c",
+  "#2459a6",
+  "#dae9ff",
+  "#e9eff8"
+ ],
+ "teal": [
+  "#eaf6f3",
+  "#ffffff",
+  "#143e39",
+  "#087d70",
+  "#c7efe6",
+  "#e1f4ef"
+ ],
+ "violet": [
+  "#f4effb",
+  "#ffffff",
+  "#35254c",
+  "#7450a8",
+  "#e6d9fc",
+  "#f2eafb"
+ ],
+ "forest": [
+  "#eff5eb",
+  "#ffffff",
+  "#263b26",
+  "#3f773e",
+  "#dbeacb",
+  "#e8f1e4"
+ ],
+ "amber": [
+  "#fcf3e5",
+  "#fffdf8",
+  "#493620",
+  "#a66016",
+  "#f5e1b5",
+  "#fbedd7"
+ ],
+ "slate": [
+  "#eef2f5",
+  "#ffffff",
+  "#273442",
+  "#526477",
+  "#cfd9e0",
+  "#e3eaf0"
+ ],
+ "rose": [
+  "#fbf0f4",
+  "#fffafb",
+  "#4a2939",
+  "#a13d68",
+  "#efd3df",
+  "#f8e4ed"
+ ],
+ "burgundy": [
+  "#f8edf0",
+  "#fffafb",
+  "#482631",
+  "#8e3047",
+  "#eed3d9",
+  "#f4e0e5"
+ ],
+ "ocean": [
+  "#e8f5fb",
+  "#fcfeff",
+  "#183c50",
+  "#176583",
+  "#c7e4f1",
+  "#daeff6"
+ ],
+ "mint": [
+  "#e8f8ef",
+  "#fcfffd",
+  "#174432",
+  "#23744d",
+  "#c3e9d1",
+  "#dbf3e5"
+ ],
+ "indigo": [
+  "#eeeeff",
+  "#ffffff",
+  "#29305e",
+  "#484ab0",
+  "#d3d5f9",
+  "#e2e3fa"
+ ],
+ "copper": [
+  "#faf1e9",
+  "#fffcf8",
+  "#493424",
+  "#995222",
+  "#ebd5c2",
+  "#f5e5d7"
+ ],
+ "olive": [
+  "#f2f4e7",
+  "#fffffa",
+  "#343d24",
+  "#65742e",
+  "#dfe4c2",
+  "#e8ecd6"
+ ],
+ "paper": [
+  "#f6f4f0",
+  "#ffffff",
+  "#292c32",
+  "#4b4d51",
+  "#dad8d2",
+  "#eeece8"
+ ],
+ "lavender": [
+  "#f6f0fa",
+  "#fffcff",
+  "#423052",
+  "#80519c",
+  "#e4d5ef",
+  "#f0e5f7"
+ ],
+ "dark": [
+  "#202735",
+  "#2a3445",
+  "#f1f5fb",
+  "#3566ad",
+  "#456082",
+  "#323d50"
+ ],
+ "graphite": [
+  "#202124",
+  "#2c2d30",
+  "#f4f4f4",
+  "#555b65",
+  "#53575f",
+  "#37393d"
+ ],
+ "midnight": [
+  "#131c30",
+  "#1e2b43",
+  "#edf3ff",
+  "#3665a7",
+  "#405679",
+  "#25354e"
+ ],
+ "darkteal": [
+  "#142b2b",
+  "#1b3839",
+  "#e9faf8",
+  "#1f776f",
+  "#3a615e",
+  "#244646"
+ ],
+ "darkviolet": [
+  "#241c35",
+  "#322644",
+  "#f8efff",
+  "#754aab",
+  "#624f7b",
+  "#402e55"
+ ],
+ "darkforest": [
+  "#172a21",
+  "#22382c",
+  "#effbf3",
+  "#327449",
+  "#4b6657",
+  "#2d4435"
+ ],
+ "darkwine": [
+  "#301c26",
+  "#402633",
+  "#fff0f5",
+  "#a13d68",
+  "#75495c",
+  "#4b2e3c"
+ ],
+ "darkamber": [
+  "#2b241c",
+  "#3a2f24",
+  "#fff5e4",
+  "#96611e",
+  "#6b5439",
+  "#4a3b2b"
+ ],
+ "contrast": [
+  "#111111",
+  "#202020",
+  "#ffffff",
+  "#005ac2",
+  "#767676",
+  "#303030"
+ ]
 };
+const paletteLabels={"navy": "Синий — классика", "teal": "Бирюзовый", "violet": "Фиолетовый", "forest": "Лесной", "amber": "Янтарный", "slate": "Сланцевый", "rose": "Пыльная роза", "burgundy": "Бордовый", "ocean": "Океан", "mint": "Мятный", "indigo": "Индиго", "copper": "Медный", "olive": "Оливковый", "paper": "Бумага / графит", "lavender": "Лаванда", "dark": "Тёмный / синий", "graphite": "Тёмный / графит", "midnight": "Полночный", "darkteal": "Тёмный / бирюза", "darkviolet": "Тёмный / фиолет", "darkforest": "Тёмный / хвоя", "darkwine": "Тёмный / гранат", "darkamber": "Тёмный / бронза", "contrast": "Высокий контраст"};
 function designConfig(theme=$('appTheme').value,layout=$('appLayout').value,seed=$('dataSeed').value,title=current.title){
  let h=seedHash(seed+'|'+title+'|design'),keys=Object.keys(projectPalettes);
  let selected=keys.includes(theme)?theme:keys[h%keys.length],layouts=['toolbar','sidebar','stacked'];

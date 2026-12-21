@@ -1,6 +1,6 @@
 /* Complete, independently copyable source files for the currently selected project. */
 function extendedQueries(){
- const out=['-- Расширенные запросы SQLite. Выполнять после schema.sql или на готовой database.sqlite.','-- Скрипт только читает данные. DBeaver: Alt+X — весь скрипт; Ctrl+Enter — один запрос.','PRAGMA foreign_keys = ON;'];
+ const out=['-- Расширенные запросы SQLite. Выполнять после schema.sql или на готовой database.db.','-- Скрипт только читает данные. DBeaver: Alt+X — весь скрипт; Ctrl+Enter — один запрос.','PRAGMA foreign_keys = ON;'];
  for(const t of current.tables){
   const n=qt(t.name), label=String(t.label).replace(/[\r\n]/g,' ');
   out.push('-- '+label,
@@ -44,7 +44,7 @@ const studioFiles=[
  {id:'schema',name:'schema.sql',label:'SQLite · схема для Python / CLI',lang:'sql',info:'Для Python/SQLite CLI; содержит транзакцию. Для DBeaver выберите отдельный файл создания таблиц.',read:sql},
  {id:'queries',name:'queries_full.sql',label:'SQL · все запросы проверки',lang:'sql',info:'SELECT, фильтры, сортировки, агрегаты, JOIN, диагностика. Для существующей базы.',read:extendedQueries},
  {id:'crud',name:'crud_demo.sql',label:'SQL · демонстрация CRUD',lang:'sql',info:'Учебные INSERT, SELECT, UPDATE, DELETE с откатом. Запускайте на копии базы целиком.',read:crudPractice},
- {id:'tk',name:'app_tkinter.py',label:'Python · Tkinter',lang:'python',info:'Сохраните .py рядом с database.sqlite или schema.sql. Запуск: python app_tkinter.py.',read:()=>python('tk')},
+ {id:'tk',name:'app_tkinter.py',label:'Python · Tkinter',lang:'python',info:'Сохраните .py рядом с database.db или schema.sql. Запуск: python app_tkinter.py.',read:()=>python('tk')},
  {id:'qt',name:'app_pyqt6.py',label:'Python · PyQt6',lang:'python',info:'Сохраните .py рядом с базой. Установите PyQt6 и запустите приложение.',read:()=>python('qt')},
  {id:'deps',name:'requirements.txt',label:'Python · зависимости',lang:'text',info:'Установка из файла: python -m pip install -r requirements.txt',read:()=>'PyQt6\n'},
  {id:'launch',name:'launch.txt',label:'Команды запуска',lang:'text',info:'Выберите одну из двух библиотек GUI. Команды запускайте в терминале папки проекта.',read:()=> '# Tkinter\npython app_tkinter.py\n\n# PyQt6\npython -m pip install PyQt6\npython app_pyqt6.py\n'},
@@ -96,7 +96,7 @@ $('studioCopy').onclick=studioCopy;$('studioClose').onclick=closeStudio;$('studi
 $('studioDownload').onclick=()=>{if(studioRaw){download(activeStudioFile().name,studioRaw,'text/plain;charset=utf-8');studioStatus('Файл готов: '+activeStudioFile().name)}};
 $('studioWrap').onclick=()=>{studioLineWrap=!studioLineWrap;ultimateWrite('studio-wrap',studioLineWrap);$('studioCode').classList.toggle('studio-wrap',studioLineWrap);$('studioWrap').setAttribute('aria-pressed',String(studioLineWrap))};
 $('studioSelect').onclick=()=>{const r=document.createRange();r.selectNodeContents($('studioCode'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);studioStatus('Весь код выделен. Нажмите Ctrl+C.')};
-$('studioDb').onclick=()=>{try{download('database.sqlite',sqlite());studioStatus('База готова')}catch(e){studioStatus(e.message)}};
+$('studioDb').onclick=()=>{try{download('database.db',sqlite());studioStatus('База готова')}catch(e){studioStatus(e.message)}};
 $('studioZip').onclick=async()=>{try{if(typeof ensureEvidence==='function')await ensureEvidence();download('pegas-project-'+($('ticket').value||'practice')+'.zip',pack());studioStatus('Архив готов')}catch(e){studioStatus(e.message)}};
 studioDialog.addEventListener('cancel',e=>{e.preventDefault();closeStudio()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-open-studio]');if(!b)return;e.stopImmediatePropagation();openStudio(b.dataset.openStudio||undefined)},true);

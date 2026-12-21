@@ -19,3 +19,33 @@ wizardPreview=function(){
 const oldFeaturesRender=render;
 render=function(){oldFeaturesRender();renderFeatureList('expertFeatureList','appFeatures',current)};
 wizardPreview();renderFeatureList('expertFeatureList','appFeatures',current);
+
+/* Live palette chips and database delivery options. */
+const exportHints={
+ both:'Готовая база database.db и все SQL-скрипты. Можно открыть БД сразу или создать её с нуля.',
+ db:'В ZIP будет database.db с таблицами и данными. SQL-файлы не включаются; Python работает с готовой БД.',
+ sql:'В ZIP будут SQL-скрипты, без предварительно созданной БД. Python создаст database.db при первом запуске.'
+};
+function formatInfo(prefix){
+ const mode=databaseExportMode($(prefix+'dbFormat').value);
+ $(prefix+'formatInfo')?.replaceChildren(document.createTextNode(exportHints[mode]));
+}
+function paletteChips(prefix,domain){
+ const root=$(prefix+'paletteSwatches');if(!root)return;
+ const d=designConfig($(prefix+'appTheme').value,$(prefix+'appLayout').value,$(prefix+'dataSeed').value,domain?projectTopic(domain):'Проект');
+ root.innerHTML='<span class="palette-pills">'+d.colors.slice(0,4).map((c,i)=>'<span style="background:'+c+'" title="'+['Фон','Панель','Текст','Акцент'][i]+' '+c+'"></span>').join('')+'</span><span>'+E(paletteLabels[d.theme])+'</span>';
+}
+const paletteWizardPreview=wizardPreview;
+wizardPreview=function(){
+ paletteWizardPreview();paletteChips('wiz_',wizardDomain());formatInfo('wiz_');
+ // Wizard IDs use camelCase for the embedded note.
+ $('wiz_formatInfo').textContent=exportHints[databaseExportMode($('wiz_dbFormat').value)];
+ $('wizPackageInfo').textContent='ZIP: '+({both:'SQLite .db + SQL',db:'SQLite .db без SQL',sql:'SQL без готовой БД'})[databaseExportMode($('wiz_dbFormat').value)]+' · Python, CSV, DOCX и настройки.';
+ $('wizSingleDB').disabled=$('wizSingleSQL').disabled=!wizardDomain();
+};
+const paletteExpertRender=render;
+render=function(){paletteExpertRender();paletteChips('',current);formatInfo('');};
+$('dbFormat').addEventListener('change',()=>{persist();render()});
+$('wizSingleDB').onclick=()=>{try{wizardApply();download('database.db',sqlite(),'application/vnd.sqlite3');$('wizStatus').textContent='Готовый SQLite-файл создан.'}catch(e){$('wizStatus').textContent=e.message}};
+$('wizSingleSQL').onclick=()=>{try{wizardApply();download('schema.sql',sql(),'text/plain;charset=utf-8');$('wizStatus').textContent='SQL-файл создан.'}catch(e){$('wizStatus').textContent=e.message}};
+wizardPreview();paletteChips('',current);formatInfo('');

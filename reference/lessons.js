@@ -259,7 +259,7 @@ const ULTIMATE_LESSONS = [
     "steps": [
       "Для активной базы используйте SQLite backup API, а не произвольное копирование файла при открытой записи. Проверьте копию integrity_check и откройте отдельно. WAL-файлы нельзя игнорировать."
     ],
-    "code": "import sqlite3\nfrom contextlib import closing\nwith closing(sqlite3.connect(\"database.sqlite\")) as src, closing(sqlite3.connect(\"backup.sqlite\")) as dst:\n    src.backup(dst)\n    print(dst.execute(\"PRAGMA integrity_check\").fetchone())",
+    "code": "import sqlite3\nfrom contextlib import closing\nwith closing(sqlite3.connect(\"database.db\")) as src, closing(sqlite3.connect(\"backup.sqlite\")) as dst:\n    src.backup(dst)\n    print(dst.execute(\"PRAGMA integrity_check\").fetchone())",
     "lang": "python",
     "ultimate": true
   },
@@ -334,7 +334,7 @@ const ULTIMATE_LESSONS = [
     "title": "Подключить готовый SQLite-файл",
     "keywords": "DBeaver Подключить готовый SQLite-файл",
     "steps": [
-      "Распакуйте проект. Создайте новое подключение SQLite, укажите абсолютный путь к database.sqlite, проверьте подключение и завершите мастер. При первом запуске драйвер может потребовать интернет. Раскройте Tables и проверьте данные."
+      "Распакуйте проект. Создайте новое подключение SQLite, укажите абсолютный путь к database.db, проверьте подключение и завершите мастер. При первом запуске драйвер может потребовать интернет. Раскройте Tables и проверьте данные."
     ],
     "code": "",
     "lang": "",
@@ -754,7 +754,7 @@ const ULTIMATE_LESSONS = [
     "steps": [
       "__file__ указывает на место модуля; в onefile ресурсы распаковываются во временную папку. Для изменяемой SQLite-базы используйте каталог рядом с executable или папку данных пользователя. Проверяйте права записи."
     ],
-    "code": "import sys\nfrom pathlib import Path\nbase = Path(sys.executable).resolve().parent if getattr(sys, \"frozen\", False) else Path(__file__).resolve().parent\ndb_path = base / \"database.sqlite\"\nprint(db_path)",
+    "code": "import sys\nfrom pathlib import Path\nbase = Path(sys.executable).resolve().parent if getattr(sys, \"frozen\", False) else Path(__file__).resolve().parent\ndb_path = base / \"database.db\"\nprint(db_path)",
     "lang": "python",
     "ultimate": true
   },
@@ -787,7 +787,7 @@ const ULTIMATE_LESSONS = [
     "steps": [
       "GitHub Pages обслуживает статические файлы. В Settings → Pages выберите публикацию из main и / (root). Относительные пути ./ нужны для сайта проекта. Python и серверная БД на Pages не выполняются."
     ],
-    "code": ".venv/\n__pycache__/\nbuild/\ndist/\n*.spec\n.env\ndatabase.sqlite",
+    "code": ".venv/\n__pycache__/\nbuild/\ndist/\n*.spec\n.env\ndatabase.db",
     "lang": "text",
     "ultimate": true
   },
@@ -950,7 +950,7 @@ const ULTIMATE_LESSONS = [
     "title": "no such table / no such column",
     "keywords": "Ошибки no such table / no such column",
     "steps": [
-      "Проверьте имя и путь к БД. Выполните sqlite_master и PRAGMA table_info, сравните SQL и схему. Если приложение создало пустой файл, исправьте путь и используйте исходный database.sqlite."
+      "Проверьте имя и путь к БД. Выполните sqlite_master и PRAGMA table_info, сравните SQL и схему. Если приложение создало пустой файл, исправьте путь и используйте исходный database.db."
     ],
     "code": "SELECT name FROM sqlite_master WHERE type='table';\nPRAGMA table_info(products);",
     "lang": "sql",
