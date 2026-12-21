@@ -206,9 +206,16 @@ $('ctTables').onclick=e=>{
  });
 };
 function ctImport(raw){const source=raw?.current||raw?.schema||raw,d=ctNormalize(source,true);if(ctDraft.schema.tables.length&&!confirm('Заменить текущий черновик импортированной схемой?'))return;ctDraft.schema=d;ctDraft.origin={};if(typeof source.assignment==='string')ctDraft.task=source.assignment.slice(0,1800);ctSave();ctRender();ctSetView('schema');ctStatus('Импортировано '+d.tables.length+' таблиц. Проверьте связи и подписи.')}
-$('ctImport').onclick=()=>ctSafely(()=>ctImport(JSON.parse($('ctImportText').value)));
+function ctParseResponse(text){
+ const raw=String(text).trim().replace(/^\uFEFF/,'');try{return JSON.parse(raw)}catch{}
+ const blocks=[...raw.matchAll(/```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n?```/gi)];
+ const parsed=blocks.flatMap(m=>{try{const obj=JSON.parse(m[1].trim());if(obj&&typeof obj==='object'&&Array.isArray((obj.current||obj.schema||obj).tables))return [obj]}catch{}return []});
+ if(parsed.length!==1)throw Error('Нужен один валидный JSON-объект или один JSON-блок со схемой. Уберите лишние варианты.');
+ return parsed[0];
+}
+$('ctImport').onclick=()=>ctSafely(()=>ctImport(ctParseResponse($('ctImportText').value)));
 $('ctImportFileButton').onclick=()=>$('ctImportFile').click();
-$('ctImportFile').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>1000000)throw Error('JSON больше 1 МБ');ctImport(JSON.parse(await f.text()))}catch(err){ctStatus(err.message,true)}finally{e.target.value=''}};
+$('ctImportFile').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>1000000)throw Error('JSON больше 1 МБ');ctImport(ctParseResponse(await f.text()))}catch(err){ctStatus(err.message,true)}finally{e.target.value=''}};
 $('ctExport').onclick=()=>ctSafely(()=>download('pegas-schema.json',J({...ctNormalize(ctDraft.schema),...(ctDraft.task?{assignment:ctDraft.task}:{})},null,2),'application/json'));
 $('ctPrompt').onclick=()=>copyUltimate('Спроектируй учебную структуру SQLite по задаче ниже. Ответ только JSON вида {"title":"Название","tables":[{"name":"english_table","label":"Название","fields":[{"name":"english_field","label":"Поле","type":"text","required":true},{"name":"parent_id","label":"Связь","type":"int","required":true,"ref":"parent_table"}]}]}. 3–20 таблиц. Не включай id: Pegas создаст его автоматически. Типы text,int,real,date. FK только int, ref — существующая таблица. Не создавай циклов. Проверь названия и связи. Задача: '+ctDraft.task);
 $('ctValidate').onclick=()=>ctSafely(()=>{const d=ctNormalize(ctDraft.schema);ctStatus('Проверено: '+d.tables.length+' таблиц, корректные имена, типы и внешние ключи. Схема готова к сборке.');});
