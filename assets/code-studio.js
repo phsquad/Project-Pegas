@@ -62,7 +62,7 @@ studioDialog.innerHTML=`
 <footer class="studio-footer"><span id="studioStatus" role="status">Готово</span><div class="studio-extra"><button id="studioSelect" aria-label="Выделить весь код">Выделить</button><button id="studioFragment" aria-label="Копировать выделенный фрагмент">Фрагмент</button><button id="studioDb">SQLite ↓</button><button id="studioZip">ZIP ↓</button></div></footer>`;
 document.body.append(studioDialog);
 let studioOpenMode='manual';
-let studioSelected=ultimateRead('studio-file','full'),studioRaw='',studioPreviousFocus=null,studioScroll=0,studioOverflow='',studioLineWrap=ultimateRead('studio-wrap',true);
+let studioSelected=ultimateRead('studio-file','full'),studioRaw='',studioPreviousFocus=null,studioScroll=0,studioOverflow='',studioLineWrap=ultimateRead('studio-wrap',innerWidth<=720);
 function studioIsOpen(){return studioDialog.open}
 function activeStudioFile(){return studioFiles.find(f=>f.id===studioSelected)||studioFiles[0]}
 function renderStudio(){
@@ -70,9 +70,9 @@ function renderStudio(){
  $('studioProject').textContent=current.title+' · '+f.name;
  $('studioInfo').textContent=f.info;$('studioShortInfo').textContent=({full:'Alt+X · Refresh / F5',setup:'Alt+X · Refresh / F5',verify:'Проверка · Ctrl+Enter',schema:'Python / SQLite CLI',queries:'Готовая БД · Alt+X',crud:'На копии БД · откат',tk:'Файл рядом с БД',qt:'PyQt6 · файл рядом с БД'})[f.id]||f.name;$('studioShortInfo').title=f.info;
  try{studioRaw=f.read();$('studioCopy').disabled=false;$('studioDownload').disabled=false;studioStatus('Готово')}catch(e){studioRaw='';$('studioCopy').disabled=true;$('studioDownload').disabled=true;studioStatus('Не удалось создать файл: '+e.message)}
- const pre=$('studioCode');pre.textContent=studioRaw;pre.dataset.language=f.lang;pre.dataset.ultimateEnhanced='1';highlightCode(pre);pre.scrollTop=0;pre.scrollLeft=0; if(typeof refreshStudioFind==='function')refreshStudioFind();
+ const pre=$('studioCode');pre.textContent=studioRaw;pre.dataset.language=f.lang;pre.dataset.ultimateEnhanced='1';highlightCode(pre);pre.scrollTop=0;pre.scrollLeft=0; if(typeof refreshStudioFind==='function')refreshStudioFind();if(typeof studioSelectedFragment!=='undefined')studioSelectedFragment='';
  $('studioCount').textContent=studioRaw.split('\n').length+' строк · '+new TextEncoder().encode(studioRaw).length+' байт';
- pre.classList.toggle('studio-wrap',studioLineWrap);$('studioWrap').setAttribute('aria-pressed',String(studioLineWrap));
+ pre.classList.toggle('studio-wrap',studioLineWrap);$('studioWrap').setAttribute('aria-pressed',String(studioLineWrap));if(typeof refreshPegasGutter==='function')requestAnimationFrame(refreshPegasGutter);
 }
 function studioStatus(s){$('studioStatus').textContent=s}
 function openStudio(id,mode='manual'){

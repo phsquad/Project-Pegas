@@ -6,7 +6,7 @@ refScreen.id='referenceScreen';
 refScreen.setAttribute('aria-labelledby','referenceTitle');
 refScreen.innerHTML=`
 <header class="reference-header">
-  <div class="reference-brand"><span class="reference-icon" aria-hidden="true">▤</span><div><h1 id="referenceTitle">Учебный справочник</h1><p>PM11 Ultimate · SQL, базы данных и разработка</p></div></div>
+  <div class="reference-brand"><img class="reference-icon" src="./icon.svg" alt="" aria-hidden="true"><div><h1 id="referenceTitle">Учебный справочник</h1><p>Project Pegas · SQL, базы данных и разработка</p></div></div>
   <div class="reference-header-actions"><button type="button" id="referenceSettings" aria-haspopup="dialog">Настройки</button><button type="button" class="reference-back" id="referenceBack">← Вернуться к проекту <kbd>Esc</kbd></button></div>
 </header>
 <div class="reference-layout">

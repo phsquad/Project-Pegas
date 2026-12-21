@@ -1,11 +1,11 @@
 {
-  "name": "Project Pegas — МДК 11.01",
+  "name": "Project Pegas — рабочее пространство",
   "short_name": "Pegas",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#edf1f8",
-  "theme_color": "#14233e",
+  "background_color": "#eef1f5",
+  "theme_color": "#172333",
   "icons": [
     {
       "src": "./icon.svg",
