@@ -1,0 +1,4691 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Экзамен МДК.01.01 — Генератор билетов</title>
+<style>
+:root {
+  --bg: #0d0f14;
+  --header-bg: #151821;
+  --card-bg: #181c26;
+  --card-border: #282f42;
+  --input-bg: #10131a;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --accent: #0284c7;
+  --accent-hover: #0369a1;
+  --accent-text: #ffffff;
+  --btn-bg: #222838;
+  --btn-border: #333c52;
+  --btn-hover: #2d354a;
+  --tab-active-bg: #0284c7;
+  --tab-active-text: #ffffff;
+  --code-bg: #0c0e13;
+  --code-fg: #e2e8f0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.4;
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* WIZARD CONTAINER */
+.wizard-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* STEPS 1 & 2: CENTERED SQUARE CARDS */
+.step-center-wrap {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+}
+.wizard-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 20px;
+  width: 100%;
+  max-width: 350px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.wizard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--card-border);
+  padding-bottom: 10px;
+}
+.wizard-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #38bdf8;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.step-pill {
+  font-size: 10px;
+  font-weight: 700;
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+  padding: 2px 7px;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.form-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.input-control {
+  background: var(--input-bg);
+  border: 1px solid var(--btn-border);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 13px;
+  padding: 7px 10px;
+  outline: none;
+  width: 100%;
+}
+.input-control:focus {
+  border-color: var(--accent);
+}
+
+.stepper-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.btn-step {
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+  color: var(--text);
+  width: 36px;
+  height: 32px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-step:hover {
+  background: var(--btn-hover);
+  border-color: #434e6b;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border: none;
+  border-radius: 6px;
+  padding: 9px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.15s;
+  width: 100%;
+}
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+.btn-secondary {
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-secondary:hover {
+  background: var(--btn-hover);
+}
+
+.info-badge {
+  background: rgba(2, 132, 199, 0.12);
+  border: 1px solid rgba(2, 132, 199, 0.3);
+  color: #38bdf8;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.dual-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+/* STEP 3: CODE WORKSPACE (OPTIMIZED FOR NARROW & SQUARE WINDOWS) */
+.step3-header {
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--card-border);
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.status-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.status-text {
+  font-size: 11px;
+  color: #cbd5e1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+.theme-pill {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 10px;
+}
+.theme-pill.dark { background: rgba(167, 139, 250, 0.18); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.3); }
+.theme-pill.light { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.3); }
+
+.btn-restart {
+  background: transparent;
+  border: 1px solid var(--btn-border);
+  color: var(--text-muted);
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.btn-restart:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+
+.controls-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.tab-group {
+  display: flex;
+  background: var(--input-bg);
+  border: 1px solid var(--btn-border);
+  border-radius: 5px;
+  padding: 2px;
+  gap: 2px;
+}
+.tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 3px 7px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.tab-btn:hover {
+  color: var(--text);
+}
+.tab-btn.active {
+  background: var(--tab-active-bg);
+  color: var(--tab-active-text);
+}
+
+.action-group {
+  display: flex;
+  gap: 4px;
+}
+.btn-action {
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+  color: var(--text);
+  padding: 3px 8px;
+  font-size: 10.5px;
+  font-weight: 600;
+  border-radius: 5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+.btn-action:hover {
+  background: var(--btn-hover);
+  border-color: #434e6b;
+}
+.btn-test-html {
+  background: #059669;
+  border-color: #10b981;
+  color: #ffffff;
+}
+.btn-test-html:hover {
+  background: #047857;
+}
+
+/* CODE CONTENT */
+.code-wrapper {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--code-bg);
+  display: flex;
+  flex-direction: column;
+}
+.code-content {
+  flex: 1;
+  overflow: auto;
+  padding: 10px;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--code-fg);
+  white-space: pre;
+  tab-size: 4;
+  user-select: text;
+}
+
+/* CHEATSHEET BOTTOM BAR */
+.cheatsheet {
+  background: #10131a;
+  border-top: 1px solid var(--card-border);
+  padding: 5px 8px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.cheat-header {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+.tool-pill {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--btn-border);
+  color: var(--text-muted);
+  padding: 1px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+.tool-pill:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+}
+.tool-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+.cheat-body {
+  font-size: 10.5px;
+  color: #cbd5e1;
+  line-height: 1.35;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 4px;
+  padding: 3px 6px;
+}
+.cheat-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cheat-badge {
+  color: #38bdf8;
+  font-weight: bold;
+}
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  background: #0284c7;
+  color: #ffffff;
+  padding: 6px 12px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+  z-index: 9999;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+</style>
+</head>
+<body>
+
+<!-- STEP 1: ФИО И БИЛЕТ -->
+<section class="wizard-step" id="step-1">
+  <div class="step-center-wrap">
+    <div class="wizard-card">
+      <div class="wizard-header">
+        <div class="wizard-title">
+          <span>⚡ Экзамен МДК.01.01</span>
+        </div>
+        <div class="step-pill">Шаг 1 из 3</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="surname">ФИО / Фамилия:</label>
+        <input type="text" id="surname" class="input-control" value="Иванов" autocomplete="off" spellcheck="false" placeholder="Введите фамилию...">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="ticket">Номер билета (1–25):</label>
+        <div class="stepper-row">
+          <button class="btn-step" id="btn-ticket-dec" type="button">−</button>
+          <input type="number" id="ticket" class="input-control" value="1" min="1" max="25" style="text-align: center; font-weight: 700;">
+          <button class="btn-step" id="btn-ticket-inc" type="button">+</button>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="btn-to-step2" type="button">Далее →</button>
+    </div>
+  </div>
+</section>
+
+<!-- STEP 2: УНИКАЛЬНОЕ ЧИСЛО (СИД) -->
+<section class="wizard-step" id="step-2" style="display: none;">
+  <div class="step-center-wrap">
+    <div class="wizard-card">
+      <div class="wizard-header">
+        <div class="wizard-title">
+          <span>🎲 Уникальное число</span>
+        </div>
+        <div class="step-pill">Шаг 2 из 3</div>
+      </div>
+
+      <div class="info-badge" id="step2-info">
+        Билет №1 • Иванов
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="seed">Любое число (1–999):</label>
+        <div class="stepper-row">
+          <input type="number" id="seed" class="input-control" value="42" min="1" max="999" style="text-align: center; font-weight: 700;">
+          <button class="btn-step" id="btn-rnd-seed" type="button" title="Случайное число" style="width: 44px;">🎲</button>
+        </div>
+      </div>
+
+      <div class="dual-buttons">
+        <button class="btn-secondary" id="btn-back-to-step1" type="button" style="flex: 1;">← Назад</button>
+        <button class="btn-primary" id="btn-to-step3" type="button" style="flex: 1.6;">Получить код →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STEP 3: РЕЗУЛЬТАТ (КОД И 4 СТЕКА) -->
+<section class="wizard-step" id="step-3" style="display: none;">
+  <header class="step3-header">
+    <div class="status-row">
+      <div class="status-text" id="status-bar">Билет №...</div>
+      <button class="btn-restart" id="btn-restart" type="button" title="Выбрать другой билет">↺ Заново</button>
+    </div>
+
+    <div class="controls-row">
+      <div class="tab-group" id="tabs">
+        <button class="tab-btn active" data-tab="pyside">PySide6</button>
+        <button class="tab-btn" data-tab="tkinter">Tkinter</button>
+        <button class="tab-btn" data-tab="console">Консоль</button>
+        <button class="tab-btn" data-tab="htmljs">HTML + JS</button>
+      </div>
+
+      <div class="action-group">
+        <button class="btn-action" id="btn-copy">📋 Копировать</button>
+        <button class="btn-action" id="btn-download">💾 Скачать</button>
+        <button class="btn-action btn-test-html" id="btn-test-html" style="display: none;">▶ Тест HTML</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="code-wrapper">
+    <pre class="code-content" id="code-box"></pre>
+  </main>
+
+  <footer class="cheatsheet">
+    <div class="cheat-header">
+      <span>Куда вставлять:</span>
+      <span class="tool-pill active" data-tool="pycharm">PyCharm</span>
+      <span class="tool-pill" data-tool="vscode">VS Code</span>
+      <span class="tool-pill" data-tool="terminal">Терминал</span>
+    </div>
+    <div class="cheat-body" id="cheat-body">
+      <div class="cheat-line" id="cheat-line1"><span class="cheat-badge">1.</span> Создайте main.py в проекте → Вставьте код (Ctrl+V)</div>
+      <div class="cheat-line" id="cheat-line2"><span class="cheat-badge">2.</span> Нажмите Shift+F10 для запуска (для GUI: pip install PySide6)</div>
+    </div>
+  </footer>
+</section>
+
+<div class="toast" id="toast">Скопировано в буфер!</div>
+
+<script>
+
+function fnv1a(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+
+function mulberry32(a) {
+  return function() {
+    let t = a += 0x6D2B79F5;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const LIGHT_THEMES = [
+  { name: "Светло-серая", isDark: false, bg: "#f3f4f6", fg: "#111827", card: "#ffffff", inputBg: "#ffffff", inputFg: "#111827", border: "#d1d5db", accent: "#2563eb", accentFg: "#ffffff", accentHover: "#1d4ed8", altBg: "#e5e7eb" },
+  { name: "Голубая", isDark: false, bg: "#f0f7ff", fg: "#0f172a", card: "#ffffff", inputBg: "#ffffff", inputFg: "#0f172a", border: "#bfdbfe", accent: "#0284c7", accentFg: "#ffffff", accentHover: "#0369a1", altBg: "#e0f2fe" },
+  { name: "Мятная", isDark: false, bg: "#f0fdf4", fg: "#064e3b", card: "#ffffff", inputBg: "#ffffff", inputFg: "#064e3b", border: "#bbf7d0", accent: "#059669", accentFg: "#ffffff", accentHover: "#047857", altBg: "#dcfce7" },
+  { name: "Песочная", isDark: false, bg: "#fefce8", fg: "#451a03", card: "#ffffff", inputBg: "#ffffff", inputFg: "#451a03", border: "#fef08a", accent: "#d97706", accentFg: "#ffffff", accentHover: "#b45309", altBg: "#fef9c3" }
+];
+
+const DARK_THEMES = [
+  { name: "Графит", isDark: true, bg: "#18181b", fg: "#f4f4f5", card: "#27272a", inputBg: "#27272a", inputFg: "#f4f4f5", border: "#3f3f46", accent: "#6366f1", accentFg: "#ffffff", accentHover: "#4f46e5", altBg: "#2e2e33" },
+  { name: "Ночной синий", isDark: true, bg: "#0f172a", fg: "#f8fafc", card: "#1e293b", inputBg: "#1e293b", inputFg: "#f8fafc", border: "#334155", accent: "#38bdf8", accentFg: "#0f172a", accentHover: "#0284c7", altBg: "#1e3a5f" },
+  { name: "Тёмно-зелёный", isDark: true, bg: "#06281e", fg: "#ecfdf5", card: "#0b3d2f", inputBg: "#0b3d2f", inputFg: "#ecfdf5", border: "#155e48", accent: "#10b981", accentFg: "#ffffff", accentHover: "#059669", altBg: "#0d4d3c" },
+  { name: "Угольный", isDark: true, bg: "#1f2937", fg: "#f9fafb", card: "#374151", inputBg: "#374151", inputFg: "#f9fafb", border: "#4b5563", accent: "#f59e0b", accentFg: "#111827", accentHover: "#d97706", altBg: "#374151" }
+];
+
+const SAMPLE_SETS_7 = [
+  [
+    "Программирование на языке Python в среде разработки",
+    "Разработка программных модулей для информационных систем",
+    "Создание интерфейса с помощью графических библиотек",
+    "Алгоритмы обработки массивов и матриц на экзамене"
+  ],
+  [
+    "Архитектура современных клиент серверных приложений",
+    "Тестирование и верификация программного кода модулей",
+    "Автоматизация рабочих процессов с помощью скриптов",
+    "Сетевые протоколы и методы безопасной передачи данных"
+  ],
+  [
+    "Объектно ориентированный анализ и проектирование классов",
+    "Интеграция сторонних сервисов и библиотек в проект",
+    "Оптимизация производительности алгоритмов вычислений",
+    "Модульное тестирование функций и обработка исключений"
+  ],
+  [
+    "Разработка кроссплатформенных пользовательских окон",
+    "Системы контроля версий и командная работа программистов",
+    "Математические методы в программировании алгоритмов",
+    "Стандартные библиотеки Python и потоки ввода вывода"
+  ]
+];
+
+const SAMPLE_SETS_8 = [
+  [
+    "АНАЛИТИКА И АВТОМАТИЗАЦИЯ АЛГОРИТМОВ",
+    "АРХИТЕКТУРА АППАРАТНЫХ И АДМИНИСТРАТИВНЫХ СИСТЕМ",
+    "АТТЕСТАЦИЯ АВТОМАТИЗИРОВАННЫХ АГЕНТОВ АКАДЕМИИ",
+    "АКТИВНЫЙ АНАЛИЗ АРИФМЕТИЧЕСКИХ АППАРАТОВ"
+  ],
+  [
+    "АДМИНИСТРАТИВНЫЙ АППАРАТ АКАДЕМИЧЕСКОГО АНСАМБЛЯ",
+    "АЛГОРИТМИЧЕСКИЙ АНАЛИЗ АСИНХРОННЫХ АРХИТЕКТУР",
+    "АКТУАЛЬНАЯ АТТЕСТАЦИЯ АППЛИКАЦИОННЫХ АГЕНТОВ",
+    "АВТОНОМНЫЕ АГРЕГАТЫ АВТОМАТИЗИРОВАННОЙ АРТЕРИИ"
+  ],
+  [
+    "АРГУМЕНТАЦИЯ АНАЛИТИЧЕСКИХ АСПЕКТОВ АЛГОРИТМА",
+    "АБСТРАКТНЫЙ АВТОМАТ АСИНХРОННОЙ АКТИВАЦИИ",
+    "АДАПТИВНЫЙ АУДИТ АППАРАТУРЫ АВТОМАТИКИ",
+    "АКТИВНОЕ АГРЕГИРОВАНИЕ АНАЛИТИЧЕСКИХ АКТИВОВ"
+  ],
+  [
+    "АЛЬТЕРНАТИВНЫЙ АЛГОРИТМ АВТОНОМНОГО АНАЛИЗАТОРА",
+    "АССОЦИАТИВНАЯ АДРЕСАЦИЯ АППАРАТНЫХ АРТЕФАКТОВ",
+    "АВТОМАТИЧЕСКАЯ АППРОКСИМАЦИЯ АНАЛИТИЧЕСКИХ АМПЛИТУД",
+    "АКАДЕМИЧЕСКИЙ АРСЕНАЛ АЛГОРИТМИЧЕСКОГО АНАЛИЗА"
+  ]
+];
+
+function createContext(surname, ticket, seedVal) {
+  const sFull = (surname || "Иванов").trim().toLowerCase() + "_" + (seedVal || 1);
+  const seed = fnv1a(sFull);
+  const next = mulberry32(seed);
+
+  const choice = (arr) => arr[Math.floor(next() * arr.length)];
+  const randInt = (a, b) => a + Math.floor(next() * (b - a + 1));
+
+  const isDark = (seed % 2 === 1);
+  const theme = isDark ? choice(DARK_THEMES) : choice(LIGHT_THEMES);
+
+  const clsName = choice(["MainWindow", "AppWindow", "ExamForm", "ProgramWin", "TaskApp", "WorkForm"]);
+  const varWin = choice(["win", "w", "main_win", "main_form"]);
+  const varTkRoot = choice(["root", "r", "tk_win", "app"]);
+  const varLay = choice(["layout", "lay", "vbox", "main_lay"]);
+  const varApp = choice(["app", "qt_app", "application"]);
+
+  const varInX = choice(["in_x", "edit_x", "fld_x", "txt_x"]);
+  const varInY = choice(["in_y", "edit_y", "fld_y", "txt_y"]);
+  const varInZ = choice(["in_z", "edit_z", "fld_z", "txt_z"]);
+  const varInA = choice(["in_a", "edit_a", "fld_a", "txt_a"]);
+  const varIn = choice(["in_edit", "input_field", "entry_in", "fld_input"]);
+  const varOut = choice(["out_edit", "output_field", "entry_out", "fld_output"]);
+  const varLblRes = choice(["res_lbl", "lbl_res", "ans_lbl", "lbl_out", "result_label"]);
+  const varBtn = choice(["btn", "btn_calc", "action_btn", "btn_run", "calc_btn"]);
+  const varBtnRun = choice(["btn_run", "btn_start", "run_btn", "action_btn"]);
+  const varBtnClr = choice(["btn_clr", "btn_clear", "clear_btn", "reset_btn"]);
+  const varBtnFill = choice(["btn_fill", "fill_btn", "btn_generate", "gen_btn"]);
+  const varBtnSwap = choice(["btn_swap", "swap_btn", "replace_btn", "btn_replace"]);
+
+  const useFmtMethod = choice([false, true]);
+
+  const tkAlias = choice(["tk", "gui", "ui"]);
+  const mathAlias = choice(["math", "m", "mt"]);
+  const randAlias = choice(["random", "rnd", "rd"]);
+
+  const titles = [
+    `Билет ${ticket} — ${surname}`,
+    `Практика №${ticket} | ${surname}`,
+    `Задание ${ticket} (${surname})`,
+    `Работа №${ticket}`
+  ];
+  const title = choice(titles);
+
+  const font = choice(["Segoe UI", "Arial", "Consolas", "Tahoma", "Verdana"]);
+  const fontSize = choice([9, 10, 11, 12]);
+  const radius = choice([0, 6, 10]);
+
+  const wWidth = 380 + randInt(-20, 20);
+  const wHeight = 280 + randInt(-15, 15);
+
+  const triColor = choice(["#16a34a", "#22c55e", "#15803d", "#10b981", "#059669"]);
+
+  const sampleStrings7 = choice(SAMPLE_SETS_7);
+  const sampleStrings8 = choice(SAMPLE_SETS_8);
+
+  return {
+    t: ticket,
+    surname: surname,
+    seed: seedVal,
+    theme: theme,
+    cls: clsName,
+    win: varWin,
+    tkRoot: varTkRoot,
+    lay: varLay,
+    app: varApp,
+    varInX: varInX,
+    varInY: varInY,
+    varInZ: varInZ,
+    varInA: varInA,
+    varIn: varIn,
+    varOut: varOut,
+    varLblRes: varLblRes,
+    varBtn: varBtn,
+    varBtnRun: varBtnRun,
+    varBtnClr: varBtnClr,
+    varBtnFill: varBtnFill,
+    varBtnSwap: varBtnSwap,
+    useFmtMethod: useFmtMethod,
+    tkAlias: tkAlias,
+    mathAlias: mathAlias,
+    randAlias: randAlias,
+    title: title,
+    font: font,
+    fontSize: fontSize,
+    radius: radius,
+    wWidth: wWidth,
+    wHeight: wHeight,
+    triColor: triColor,
+    sampleStrings7: sampleStrings7,
+    sampleStrings8: sampleStrings8,
+    randMin9: randInt(-30, -10),
+    randMax9: randInt(20, 50),
+    randMin10: randInt(-50, -20),
+    randMax10: randInt(30, 60),
+    randMin11: randInt(-20, -5),
+    randMax11: randInt(15, 30),
+    randMin12: randInt(-40, 0),
+    randMax12: randInt(30, 80),
+    randMin13: randInt(-30, 5),
+    randMax13: randInt(10, 40)
+  };
+}
+
+function importTkStr(alias) {
+  return "import tkinter as " + alias;
+}
+
+function importMathStr(alias) {
+  return alias === "math" ? "import math" : "import math as " + alias;
+}
+
+function importRandStr(alias) {
+  return alias === "random" ? "import random" : "import random as " + alias;
+}
+
+function fmtVal(c, varName, prec, prefix, suffix) {
+  prefix = prefix || "";
+  suffix = suffix || "";
+  if (c.useFmtMethod) {
+    return `"${prefix}{:.${prec}f}${suffix}".format(${varName})`;
+  } else {
+    return `f"${prefix}{${varName}:.${prec}f}${suffix}"`;
+  }
+}
+
+function pysideCss(c) {
+  const th = c.theme;
+  return `QWidget#MainWin { background-color: ${th.bg}; color: ${th.fg}; font-family: '${c.font}'; font-size: ${c.fontSize}pt; }\n` +
+         `QLabel { color: ${th.fg}; font-family: '${c.font}'; font-size: ${c.fontSize}pt; }\n` +
+         `QLineEdit, QTextEdit, QTableWidget { background-color: ${th.inputBg}; color: ${th.inputFg}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; padding: 4px; font-family: '${c.font}'; font-size: ${c.fontSize}pt; }\n` +
+         `QPushButton { background-color: ${th.accent}; color: ${th.accentFg}; border: none; border-radius: ${c.radius}px; padding: 6px 12px; font-family: '${c.font}'; font-size: ${c.fontSize}pt; font-weight: bold; }\n` +
+         `QPushButton:hover { background-color: ${th.accentHover}; }\n` +
+         `QRadioButton, QComboBox { color: ${th.fg}; font-family: '${c.font}'; font-size: ${c.fontSize}pt; }`;
+}
+
+const TICKET_MAP = {
+  1: 1, 2: 2, 3: 3, 4: 4, 5: 5,
+  6: 6, 7: 7, 8: 8, 9: 9, 10: 10,
+  11: 11, 12: 12, 13: 13, 14: 6, 15: 15,
+  16: 16, 17: 17, 18: 18, 19: 19, 20: 20,
+  21: 5, 22: 22, 23: 2, 24: 9, 25: 15
+};
+
+const DUP_MAP = {
+  2: 23, 5: 21, 6: 14, 9: 24, 14: 6, 15: 25, 21: 5, 23: 2, 24: 9, 25: 15
+};
+
+const gens = {};
+
+// Ticket 1
+gens[1] = {
+  pyside: function(c) {
+    const css = pysideCss(c);
+    return `import sys
+from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QPushButton, QLineEdit
+
+class ${c.cls}(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("MainWin")
+        self.setWindowTitle("${c.title}")
+        self.resize(${c.wWidth}, ${c.wHeight})
+        self.setStyleSheet('''${css}''')
+        ${c.lay} = QVBoxLayout(self)
+        self.${c.varIn} = QLineEdit(self)
+        self.${c.varIn}.setPlaceholderText("Поле ввода...")
+        ${c.lay}.addWidget(self.${c.varIn})
+        self.btn_hide = QPushButton("Скрыть", self)
+        self.btn_show = QPushButton("Показать", self)
+        self.btn_clear = QPushButton("Очистить", self)
+        ${c.lay}.addWidget(self.btn_hide)
+        ${c.lay}.addWidget(self.btn_show)
+        ${c.lay}.addWidget(self.btn_clear)
+        self.btn_hide.clicked.connect(self.${c.varIn}.hide)
+        self.btn_show.clicked.connect(self.${c.varIn}.show)
+        self.btn_clear.clicked.connect(self.${c.varIn}.clear)
+
+if __name__ == "__main__":
+    ${c.app} = QApplication(sys.argv)
+    ${c.win} = ${c.cls}()
+    ${c.win}.show()
+    sys.exit(${c.app}.exec())`;
+  },
+  tkinter: function(c) {
+    const tk = c.tkAlias;
+    const th = c.theme;
+    return `${importTkStr(tk)}
+
+${c.tkRoot} = ${tk}.Tk()
+${c.tkRoot}.title("${c.title}")
+${c.tkRoot}.geometry("${c.wWidth}x${c.wHeight}")
+${c.tkRoot}.configure(bg="${th.bg}")
+
+${c.varIn} = ${tk}.Entry(${c.tkRoot}, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}", insertbackground="${th.inputFg}")
+${c.varIn}.grid(row=0, column=0, columnspan=3, padx=10, pady=15, sticky="ew")
+
+def hide_field():
+    ${c.varIn}.grid_remove()
+
+def show_field():
+    ${c.varIn}.grid()
+
+def clear_field():
+    ${c.varIn}.delete(0, ${tk}.END)
+
+btn_hide = ${tk}.Button(${c.tkRoot}, text="Скрыть", command=hide_field, font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+btn_show = ${tk}.Button(${c.tkRoot}, text="Показать", command=show_field, font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+btn_clear = ${tk}.Button(${c.tkRoot}, text="Очистить", command=clear_field, font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+
+btn_hide.grid(row=1, column=0, padx=5, pady=5)
+btn_show.grid(row=1, column=1, padx=5, pady=5)
+btn_clear.grid(row=1, column=2, padx=5, pady=5)
+
+${c.tkRoot}.columnconfigure(0, weight=1)
+${c.tkRoot}.columnconfigure(1, weight=1)
+${c.tkRoot}.columnconfigure(2, weight=1)
+
+${c.tkRoot}.mainloop()`;
+  },
+  console: function(c) {
+    return `text = ""
+visible = True
+while True:
+    status = text if visible else "[Поле скрыто]"
+    print(f"\\nТекст: '{status}'")
+    print("1. Ввести текст")
+    print("2. Скрыть поле")
+    print("3. Показать поле")
+    print("4. Очистить поле")
+    print("5. Выход")
+    choice = input("Выберите действие: ").strip()
+    if choice == "1":
+        text = input("Введите строку: ")
+    elif choice == "2":
+        visible = False
+    elif choice == "3":
+        visible = True
+    elif choice == "4":
+        text = ""
+    elif choice == "5":
+        break
+    else:
+        print("Неверный выбор")`;
+  },
+  htmljs: function(c) {
+    const th = c.theme;
+    return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${c.title}</title>
+<style>
+body { background-color: ${th.bg}; color: ${th.fg}; font-family: '${c.font}', sans-serif; font-size: ${c.fontSize}pt; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; box-sizing: border-box; }
+.card { background: ${th.card}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; padding: 20px; width: 100%; max-width: 360px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+input { width: 100%; box-sizing: border-box; padding: 8px; font-size: ${c.fontSize}pt; background: ${th.inputBg}; color: ${th.inputFg}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; margin-bottom: 15px; }
+.btn-group { display: flex; gap: 8px; }
+button { flex: 1; padding: 8px 12px; font-size: ${c.fontSize}pt; font-weight: bold; background: ${th.accent}; color: ${th.accentFg}; border: none; border-radius: ${c.radius}px; cursor: pointer; }
+button:hover { background: ${th.accentHover}; }
+</style>
+</head>
+<body>
+<div class="card">
+  <input type="text" id="inp" placeholder="Введите текст...">
+  <div class="btn-group">
+    <button onclick="document.getElementById('inp').style.display='none'">Скрыть</button>
+    <button onclick="document.getElementById('inp').style.display='block'">Показать</button>
+    <button onclick="document.getElementById('inp').value=''">Очистить</button>
+  </div>
+</div>
+</body>
+</html>`;
+  }
+};
+
+// Ticket 2
+gens[2] = {
+  pyside: function(c) {
+    const css = pysideCss(c);
+    const th = c.theme;
+    const altCss = css.replace(`background-color: ${th.bg}`, `background-color: ${th.altBg}`);
+    return `import sys
+from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QPushButton, QLineEdit
+
+class ${c.cls}(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("MainWin")
+        self.setWindowTitle("${c.title}")
+        self.resize(${c.wWidth}, ${c.wHeight})
+        self.setStyleSheet('''${css}''')
+        ${c.lay} = QVBoxLayout(self)
+        self.${c.varIn} = QLineEdit(self)
+        self.${c.varIn}.setPlaceholderText("Поле ввода...")
+        ${c.lay}.addWidget(self.${c.varIn})
+        self.${c.varBtn} = QPushButton("Скопировать", self)
+        ${c.lay}.addWidget(self.${c.varBtn})
+        self.${c.varOut} = QLineEdit(self)
+        self.${c.varOut}.setReadOnly(True)
+        self.${c.varOut}.setPlaceholderText("Поле вывода...")
+        ${c.lay}.addWidget(self.${c.varOut})
+        self.${c.varBtn}.clicked.connect(self.do_copy)
+
+    def do_copy(self):
+        self.${c.varOut}.setText(self.${c.varIn}.text())
+
+    def mousePressEvent(self, event):
+        self.setStyleSheet('''${altCss}''')
+        self.${c.varOut}.setText("Начало работы")
+        self.${c.varIn}.clear()
+
+if __name__ == "__main__":
+    ${c.app} = QApplication(sys.argv)
+    ${c.win} = ${c.cls}()
+    ${c.win}.show()
+    sys.exit(${c.app}.exec())`;
+  },
+  tkinter: function(c) {
+    const tk = c.tkAlias;
+    const th = c.theme;
+    return `${importTkStr(tk)}
+
+${c.tkRoot} = ${tk}.Tk()
+${c.tkRoot}.title("${c.title}")
+${c.tkRoot}.geometry("${c.wWidth}x${c.wHeight}")
+${c.tkRoot}.configure(bg="${th.bg}")
+
+entry_in = ${tk}.Entry(${c.tkRoot}, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}", insertbackground="${th.inputFg}")
+entry_in.pack(padx=10, pady=10, fill="x")
+
+def copy_text():
+    entry_out.config(state="normal")
+    entry_out.delete(0, ${tk}.END)
+    entry_out.insert(0, entry_in.get())
+    entry_out.config(state="readonly")
+
+btn = ${tk}.Button(${c.tkRoot}, text="Скопировать", command=copy_text, font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+btn.pack(padx=10, pady=5)
+
+entry_out = ${tk}.Entry(${c.tkRoot}, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}", state="readonly")
+entry_out.pack(padx=10, pady=10, fill="x")
+
+def on_click(event):
+    if event.widget == ${c.tkRoot}:
+        ${c.tkRoot}.configure(bg="${th.altBg}")
+        entry_out.config(state="normal")
+        entry_out.delete(0, ${tk}.END)
+        entry_out.insert(0, "Начало работы")
+        entry_out.config(state="readonly")
+        entry_in.delete(0, ${tk}.END)
+
+${c.tkRoot}.bind("<Button-1>", on_click)
+${c.tkRoot}.mainloop()`;
+  },
+  console: function(c) {
+    return `in_str = ""
+out_str = ""
+while True:
+    print(f"\\nПоле ввода: '{in_str}'")
+    print(f"Поле вывода: '{out_str}'")
+    print("1. Ввести текст")
+    print("2. Скопировать в вывод")
+    print("3. Клик по окну")
+    print("4. Выход")
+    c = input("Действие: ").strip()
+    if c == "1":
+        in_str = input("Строка: ")
+    elif c == "2":
+        out_str = in_str
+    elif c == "3":
+        print("[Цвет окна изменен]")
+        out_str = "Начало работы"
+        in_str = ""
+    elif c == "4":
+        break
+    else:
+        print("Неверный ввод")`;
+  },
+  htmljs: function(c) {
+    const th = c.theme;
+    return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${c.title}</title>
+<style>
+body { background-color: ${th.bg}; color: ${th.fg}; font-family: '${c.font}', sans-serif; font-size: ${c.fontSize}pt; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; box-sizing: border-box; }
+.card { background: ${th.card}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; padding: 20px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 10px; }
+input { padding: 8px; font-size: ${c.fontSize}pt; background: ${th.inputBg}; color: ${th.inputFg}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; }
+button { padding: 8px 12px; font-size: ${c.fontSize}pt; font-weight: bold; background: ${th.accent}; color: ${th.accentFg}; border: none; border-radius: ${c.radius}px; cursor: pointer; }
+</style>
+</head>
+<body id="win_body" onclick="winClick(event)">
+<div class="card" id="card_box">
+  <input type="text" id="inp" placeholder="Поле ввода...">
+  <button onclick="document.getElementById('out').value = document.getElementById('inp').value">Скопировать</button>
+  <input type="text" id="out" readonly placeholder="Поле вывода...">
+</div>
+<script>
+function winClick(e) {
+  if (e.target === document.getElementById('win_body')) {
+    document.body.style.backgroundColor = "${th.altBg}";
+    document.getElementById('out').value = "Начало работы";
+    document.getElementById('inp').value = "";
+  }
+}
+<\/script>
+</body>
+</html>`;
+  }
+};
+
+// Ticket 3
+gens[3] = {
+  pyside: function(c) {
+    const css = pysideCss(c);
+    return `import sys
+from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QPushButton, QLineEdit
+
+class ${c.cls}(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("MainWin")
+        self.setWindowTitle("${c.title}")
+        self.resize(${c.wWidth}, ${c.wHeight})
+        self.setStyleSheet('''${css}''')
+        ${c.lay} = QVBoxLayout(self)
+        self.edit = QLineEdit(self)
+        self.edit.setText("Готов к работе")
+        ${c.lay}.addWidget(self.edit)
+        self.b1 = QPushButton("*****", self)
+        self.b2 = QPushButton("+++++", self)
+        self.b3 = QPushButton("00000", self)
+        ${c.lay}.addWidget(self.b1)
+        ${c.lay}.addWidget(self.b2)
+        ${c.lay}.addWidget(self.b3)
+        self.b1.clicked.connect(lambda: self.edit.setText("*****"))
+        self.b2.clicked.connect(lambda: self.edit.setText("+++++"))
+        self.b3.clicked.connect(lambda: self.edit.setText("00000"))
+
+if __name__ == "__main__":
+    ${c.app} = QApplication(sys.argv)
+    ${c.win} = ${c.cls}()
+    ${c.win}.show()
+    sys.exit(${c.app}.exec())`;
+  },
+  tkinter: function(c) {
+    const tk = c.tkAlias;
+    const th = c.theme;
+    return `${importTkStr(tk)}
+
+${c.tkRoot} = ${tk}.Tk()
+${c.tkRoot}.title("${c.title}")
+${c.tkRoot}.geometry("${c.wWidth}x${c.wHeight}")
+${c.tkRoot}.configure(bg="${th.bg}")
+
+entry = ${tk}.Entry(${c.tkRoot}, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}", insertbackground="${th.inputFg}")
+entry.pack(padx=10, pady=15, fill="x")
+entry.insert(0, "Готов к работе")
+
+def set_val(val):
+    entry.delete(0, ${tk}.END)
+    entry.insert(0, val)
+
+b1 = ${tk}.Button(${c.tkRoot}, text="*****", command=lambda: set_val("*****"), font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+b2 = ${tk}.Button(${c.tkRoot}, text="+++++", command=lambda: set_val("+++++"), font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+b3 = ${tk}.Button(${c.tkRoot}, text="00000", command=lambda: set_val("00000"), font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+
+b1.pack(pady=4, fill="x", padx=10)
+b2.pack(pady=4, fill="x", padx=10)
+b3.pack(pady=4, fill="x", padx=10)
+
+${c.tkRoot}.mainloop()`;
+  },
+  console: function(c) {
+    return `entry_text = "Готов к работе"
+print("[Цвет окна установлен]")
+while True:
+    print(f"\\nПоле ввода: '{entry_text}'")
+    print("1. Кнопка '*****'")
+    print("2. Кнопка '+++++'")
+    print("3. Кнопка '00000'")
+    print("4. Выход")
+    c = input("Выберите кнопку: ").strip()
+    if c == "1":
+        entry_text = "*****"
+    elif c == "2":
+        entry_text = "+++++"
+    elif c == "3":
+        entry_text = "00000"
+    elif c == "4":
+        break
+    else:
+        print("Неверный выбор")`;
+  },
+  htmljs: function(c) {
+    const th = c.theme;
+    return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${c.title}</title>
+<style>
+body { background-color: ${th.bg}; color: ${th.fg}; font-family: '${c.font}', sans-serif; font-size: ${c.fontSize}pt; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; box-sizing: border-box; }
+.card { background: ${th.card}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; padding: 20px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 8px; }
+input { padding: 8px; font-size: ${c.fontSize}pt; background: ${th.inputBg}; color: ${th.inputFg}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; margin-bottom: 8px; }
+button { padding: 8px; font-size: ${c.fontSize}pt; font-weight: bold; background: ${th.accent}; color: ${th.accentFg}; border: none; border-radius: ${c.radius}px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="card">
+  <input type="text" id="inp" value="Готов к работе">
+  <button onclick="document.getElementById('inp').value='*****'">*****</button>
+  <button onclick="document.getElementById('inp').value='+++++'">+++++</button>
+  <button onclick="document.getElementById('inp').value='00000'">00000</button>
+</div>
+</body>
+</html>`;
+  }
+};
+
+// Ticket 4
+gens[4] = {
+  pyside: function(c) {
+    const css = pysideCss(c);
+    const m = c.mathAlias;
+    const mImp = importMathStr(m);
+    const fmtT = fmtVal(c, "t", 6, "Результат t = ");
+    return `import sys
+${mImp}
+from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton
+
+class ${c.cls}(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("MainWin")
+        self.setWindowTitle("${c.title}")
+        self.resize(${c.wWidth}, ${c.wHeight})
+        self.setStyleSheet('''${css}''')
+        ${c.lay} = QVBoxLayout(self)
+        
+        row_x = QHBoxLayout()
+        row_x.addWidget(QLabel("x:", self))
+        self.${c.varInX} = QLineEdit("3.4", self)
+        row_x.addWidget(self.${c.varInX})
+        ${c.lay}.addLayout(row_x)
+
+        row_y = QHBoxLayout()
+        row_y.addWidget(QLabel("y:", self))
+        self.${c.varInY} = QLineEdit("0.74", self)
+        row_y.addWidget(self.${c.varInY})
+        ${c.lay}.addLayout(row_y)
+
+        row_z = QHBoxLayout()
+        row_z.addWidget(QLabel("z:", self))
+        self.${c.varInZ} = QLineEdit("19.43", self)
+        row_z.addWidget(self.${c.varInZ})
+        ${c.lay}.addLayout(row_z)
+
+        self.${c.varBtn} = QPushButton("Вычислить", self)
+        ${c.lay}.addWidget(self.${c.varBtn})
+
+        self.${c.varLblRes} = QLabel("Результат t: ", self)
+        ${c.lay}.addWidget(self.${c.varLblRes})
+        self.${c.varBtn}.clicked.connect(self.calc)
+
+    def calc(self):
+        try:
+            x = float(self.${c.varInX}.text().replace(",", "."))
+            y = float(self.${c.varInY}.text().replace(",", "."))
+            z = float(self.${c.varInZ}.text().replace(",", "."))
+            den1 = 0.5 + (${m}.sin(y)) ** 2
+            if abs(den1) < 1e-12:
+                self.${c.varLblRes}.setText("Ошибка: деление на ноль в знаменателе 1")
+                return
+            den2 = 3.0 - (z ** 2) / 5.0
+            if abs(den2) < 1e-12:
+                self.${c.varLblRes}.setText("Ошибка: деление на ноль в (3 - z^2/5)")
+                return
+            t = (2.0 * ${m}.cos(x - ${m}.pi / 6.0) / den1) * (1.0 + (z ** 2) / den2)
+            self.${c.varLblRes}.setText(${fmtT})
+        except ValueError:
+            self.${c.varLblRes}.setText("Ошибка ввода чисел")
+
+if __name__ == "__main__":
+    ${c.app} = QApplication(sys.argv)
+    ${c.win} = ${c.cls}()
+    ${c.win}.show()
+    sys.exit(${c.app}.exec())`;
+  },
+  tkinter: function(c) {
+    const tk = c.tkAlias;
+    const th = c.theme;
+    const m = c.mathAlias;
+    const mImp = importMathStr(m);
+    const fmtT = fmtVal(c, "t", 6, "Результат t = ");
+    return `${importTkStr(tk)}
+${mImp}
+
+${c.tkRoot} = ${tk}.Tk()
+${c.tkRoot}.title("${c.title}")
+${c.tkRoot}.geometry("${c.wWidth}x${c.wHeight}")
+${c.tkRoot}.configure(bg="${th.bg}")
+
+${tk}.Label(${c.tkRoot}, text="x:", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).grid(row=0, column=0, padx=5, pady=5)
+in_x = ${tk}.Entry(${c.tkRoot}, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+in_x.grid(row=0, column=1, padx=5, pady=5, sticky="ew")
+in_x.insert(0, "3.4")
+
+${tk}.Label(${c.tkRoot}, text="y:", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).grid(row=1, column=0, padx=5, pady=5)
+in_y = ${tk}.Entry(${c.tkRoot}, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+in_y.grid(row=1, column=1, padx=5, pady=5, sticky="ew")
+in_y.insert(0, "0.74")
+
+${tk}.Label(${c.tkRoot}, text="z:", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).grid(row=2, column=0, padx=5, pady=5)
+in_z = ${tk}.Entry(${c.tkRoot}, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+in_z.grid(row=2, column=1, padx=5, pady=5, sticky="ew")
+in_z.insert(0, "19.43")
+
+lbl_res = ${tk}.Label(${c.tkRoot}, text="Результат t: ", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize}))
+
+def calc():
+    try:
+        x = float(in_x.get().replace(",", "."))
+        y = float(in_y.get().replace(",", "."))
+        z = float(in_z.get().replace(",", "."))
+        den1 = 0.5 + (${m}.sin(y)) ** 2
+        if abs(den1) < 1e-12:
+            lbl_res.config(text="Ошибка: деление на ноль в знаменателе 1")
+            return
+        den2 = 3.0 - (z ** 2) / 5.0
+        if abs(den2) < 1e-12:
+            lbl_res.config(text="Ошибка: деление на ноль в (3 - z^2/5)")
+            return
+        t = (2.0 * ${m}.cos(x - ${m}.pi / 6.0) / den1) * (1.0 + (z ** 2) / den2)
+        lbl_res.config(text=${fmtT})
+    except ValueError:
+        lbl_res.config(text="Ошибка ввода чисел")
+
+btn = ${tk}.Button(${c.tkRoot}, text="Вычислить", command=calc, font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+btn.grid(row=3, column=0, columnspan=2, pady=10)
+lbl_res.grid(row=4, column=0, columnspan=2, pady=5)
+
+${c.tkRoot}.columnconfigure(1, weight=1)
+${c.tkRoot}.mainloop()`;
+  },
+  console: function(c) {
+    const m = c.mathAlias;
+    const mImp = importMathStr(m);
+    const fmtT = fmtVal(c, "t", 6, "Результат: t = ");
+    return `${mImp}
+
+try:
+    sx = input("Введите x [3.4]: ").strip() or "3.4"
+    sy = input("Введите y [0.74]: ").strip() or "0.74"
+    sz = input("Введите z [19.43]: ").strip() or "19.43"
+    x = float(sx.replace(",", "."))
+    y = float(sy.replace(",", "."))
+    z = float(sz.replace(",", "."))
+    den1 = 0.5 + (${m}.sin(y)) ** 2
+    if abs(den1) < 1e-12:
+        print("Ошибка: деление на ноль в знаменателе 1")
+    else:
+        den2 = 3.0 - (z ** 2) / 5.0
+        if abs(den2) < 1e-12:
+            print("Ошибка: деление на ноль в (3 - z^2/5)")
+        else:
+            t = (2.0 * ${m}.cos(x - ${m}.pi / 6.0) / den1) * (1.0 + (z ** 2) / den2)
+            print(${fmtT})
+except ValueError:
+    print("Ошибка ввода чисел")`;
+  },
+  htmljs: function(c) {
+    const th = c.theme;
+    return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${c.title}</title>
+<style>
+body { background-color: ${th.bg}; color: ${th.fg}; font-family: '${c.font}', sans-serif; font-size: ${c.fontSize}pt; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; box-sizing: border-box; }
+.card { background: ${th.card}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; padding: 20px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 8px; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+input { flex: 1; padding: 6px; font-size: ${c.fontSize}pt; background: ${th.inputBg}; color: ${th.inputFg}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; }
+button { padding: 8px; font-size: ${c.fontSize}pt; font-weight: bold; background: ${th.accent}; color: ${th.accentFg}; border: none; border-radius: ${c.radius}px; cursor: pointer; margin-top: 5px; }
+.res { margin-top: 5px; font-weight: bold; word-break: break-all; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="row"><span>x:</span><input type="text" id="x" value="3.4"></div>
+  <div class="row"><span>y:</span><input type="text" id="y" value="0.74"></div>
+  <div class="row"><span>z:</span><input type="text" id="z" value="19.43"></div>
+  <button onclick="calc()">Вычислить</button>
+  <div class="res" id="out">Результат t: </div>
+</div>
+<script>
+function calc() {
+  const x = parseFloat(document.getElementById('x').value.replace(',', '.'));
+  const y = parseFloat(document.getElementById('y').value.replace(',', '.'));
+  const z = parseFloat(document.getElementById('z').value.replace(',', '.'));
+  if (isNaN(x) || isNaN(y) || isNaN(z)) {
+    document.getElementById('out').innerText = "Ошибка ввода чисел";
+    return;
+  }
+  const den1 = 0.5 + Math.pow(Math.sin(y), 2);
+  if (Math.abs(den1) < 1e-12) {
+    document.getElementById('out').innerText = "Ошибка: деление на ноль (1)";
+    return;
+  }
+  const den2 = 3.0 - (z * z) / 5.0;
+  if (Math.abs(den2) < 1e-12) {
+    document.getElementById('out').innerText = "Ошибка: деление на ноль в (3 - z^2/5)";
+    return;
+  }
+  const t = (2.0 * Math.cos(x - Math.PI / 6.0) / den1) * (1.0 + (z * z) / den2);
+  document.getElementById('out').innerText = "Результат t = " + t.toFixed(6);
+}
+<\/script>
+</body>
+</html>`;
+  }
+};
+
+// Ticket 5
+gens[5] = {
+  pyside: function(c) {
+    const css = pysideCss(c);
+    const m = c.mathAlias;
+    const mImp = importMathStr(m);
+    const fmtA = fmtVal(c, "a", 6, "Результат a = ");
+    return `import sys
+${mImp}
+from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton
+
+class ${c.cls}(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("MainWin")
+        self.setWindowTitle("${c.title}")
+        self.resize(${c.wWidth}, ${c.wHeight})
+        self.setStyleSheet('''${css}''')
+        ${c.lay} = QVBoxLayout(self)
+
+        row_x = QHBoxLayout()
+        row_x.addWidget(QLabel("x:", self))
+        self.${c.varInX} = QLineEdit(self)
+        row_x.addWidget(self.${c.varInX})
+        ${c.lay}.addLayout(row_x)
+
+        row_y = QHBoxLayout()
+        row_y.addWidget(QLabel("y:", self))
+        self.${c.varInY} = QLineEdit(self)
+        row_y.addWidget(self.${c.varInY})
+        ${c.lay}.addLayout(row_y)
+
+        row_z = QHBoxLayout()
+        row_z.addWidget(QLabel("z:", self))
+        self.${c.varInZ} = QLineEdit(self)
+        row_z.addWidget(self.${c.varInZ})
+        ${c.lay}.addLayout(row_z)
+
+        btn_row = QHBoxLayout()
+        self.${c.varBtnRun} = QPushButton("Пуск", self)
+        self.${c.varBtnClr} = QPushButton("Очистить", self)
+        btn_row.addWidget(self.${c.varBtnRun})
+        btn_row.addWidget(self.${c.varBtnClr})
+        ${c.lay}.addLayout(btn_row)
+
+        self.${c.varLblRes} = QLabel("Результат a: ", self)
+        ${c.lay}.addWidget(self.${c.varLblRes})
+
+        self.${c.varBtnRun}.clicked.connect(self.calc)
+        self.${c.varBtnClr}.clicked.connect(self.clear_fields)
+
+    def clear_fields(self):
+        self.${c.varInX}.clear()
+        self.${c.varInY}.clear()
+        self.${c.varInZ}.clear()
+        self.${c.varLblRes}.setText("Результат a: ")
+
+    def calc(self):
+        try:
+            x = float(self.${c.varInX}.text().replace(",", "."))
+            y = float(self.${c.varInY}.text().replace(",", "."))
+            _ = float(self.${c.varInZ}.text().replace(",", "."))
+            fx = x ** 2
+            prod = x * y
+            if prod > 0:
+                under = fx * y
+                if under < 0:
+                    self.${c.varLblRes}.setText("Ошибка: подкоренное выражение f(x)*y < 0")
+                    return
+                a = (fx + y) ** 2 - ${m}.sqrt(under)
+            elif prod < 0:
+                a = (fx + y) ** 2 + ${m}.sqrt(abs(fx * y))
+            else:
+                a = (fx + y) ** 2 + 1.0
+            self.${c.varLblRes}.setText(${fmtA})
+        except ValueError:
+            self.${c.varLblRes}.setText("Ошибка ввода чисел")
+
+if __name__ == "__main__":
+    ${c.app} = QApplication(sys.argv)
+    ${c.win} = ${c.cls}()
+    ${c.win}.show()
+    sys.exit(${c.app}.exec())`;
+  },
+  tkinter: function(c) {
+    const tk = c.tkAlias;
+    const th = c.theme;
+    const m = c.mathAlias;
+    const mImp = importMathStr(m);
+    const fmtA = fmtVal(c, "a", 6, "Результат a = ");
+    return `${importTkStr(tk)}
+${mImp}
+
+${c.tkRoot} = ${tk}.Tk()
+${c.tkRoot}.title("${c.title}")
+${c.tkRoot}.geometry("${c.wWidth}x${c.wHeight}")
+${c.tkRoot}.configure(bg="${th.bg}")
+
+${tk}.Label(${c.tkRoot}, text="x:", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).grid(row=0, column=0, padx=5, pady=4)
+in_x = ${tk}.Entry(${c.tkRoot}, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+in_x.grid(row=0, column=1, padx=5, pady=4, sticky="ew")
+
+${tk}.Label(${c.tkRoot}, text="y:", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).grid(row=1, column=0, padx=5, pady=4)
+in_y = ${tk}.Entry(${c.tkRoot}, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+in_y.grid(row=1, column=1, padx=5, pady=4, sticky="ew")
+
+${tk}.Label(${c.tkRoot}, text="z:", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).grid(row=2, column=0, padx=5, pady=4)
+in_z = ${tk}.Entry(${c.tkRoot}, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+in_z.grid(row=2, column=1, padx=5, pady=4, sticky="ew")
+
+lbl_res = ${tk}.Label(${c.tkRoot}, text="Результат a: ", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize}))
+
+def calc():
+    try:
+        x = float(in_x.get().replace(",", "."))
+        y = float(in_y.get().replace(",", "."))
+        _ = float(in_z.get().replace(",", "."))
+        fx = x ** 2
+        prod = x * y
+        if prod > 0:
+            under = fx * y
+            if under < 0:
+                lbl_res.config(text="Ошибка: f(x)*y < 0")
+                return
+            a = (fx + y) ** 2 - ${m}.sqrt(under)
+        elif prod < 0:
+            a = (fx + y) ** 2 + ${m}.sqrt(abs(fx * y))
+        else:
+            a = (fx + y) ** 2 + 1.0
+        lbl_res.config(text=${fmtA})
+    except ValueError:
+        lbl_res.config(text="Ошибка ввода чисел")
+
+def clear_fields():
+    in_x.delete(0, ${tk}.END)
+    in_y.delete(0, ${tk}.END)
+    in_z.delete(0, ${tk}.END)
+    lbl_res.config(text="Результат a: ")
+
+btn_run = ${tk}.Button(${c.tkRoot}, text="Пуск", command=calc, font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+btn_clr = ${tk}.Button(${c.tkRoot}, text="Очистить", command=clear_fields, font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+
+btn_run.grid(row=3, column=0, padx=5, pady=8)
+btn_clr.grid(row=3, column=1, padx=5, pady=8)
+lbl_res.grid(row=4, column=0, columnspan=2, pady=5)
+
+${c.tkRoot}.columnconfigure(1, weight=1)
+${c.tkRoot}.mainloop()`;
+  },
+  console: function(c) {
+    const m = c.mathAlias;
+    const mImp = importMathStr(m);
+    const fmtA = fmtVal(c, "a", 6, "Результат: a = ");
+    return `${mImp}
+
+try:
+    x = float(input("x: ").replace(",", "."))
+    y = float(input("y: ").replace(",", "."))
+    z = float(input("z: ").replace(",", "."))
+    fx = x ** 2
+    prod = x * y
+    if prod > 0:
+        under = fx * y
+        if under < 0:
+            print("Ошибка: подкоренное выражение f(x)*y < 0")
+        else:
+            a = (fx + y) ** 2 - ${m}.sqrt(under)
+            print(${fmtA})
+    elif prod < 0:
+        a = (fx + y) ** 2 + ${m}.sqrt(abs(fx * y))
+        print(${fmtA})
+    else:
+        a = (fx + y) ** 2 + 1.0
+        print(${fmtA})
+except ValueError:
+    print("Ошибка ввода чисел")`;
+  },
+  htmljs: function(c) {
+    const th = c.theme;
+    return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${c.title}</title>
+<style>
+body { background-color: ${th.bg}; color: ${th.fg}; font-family: '${c.font}', sans-serif; font-size: ${c.fontSize}pt; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; box-sizing: border-box; }
+.card { background: ${th.card}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; padding: 20px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 8px; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+input { flex: 1; padding: 6px; font-size: ${c.fontSize}pt; background: ${th.inputBg}; color: ${th.inputFg}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; }
+.btn-row { display: flex; gap: 8px; margin-top: 5px; }
+button { flex: 1; padding: 8px; font-size: ${c.fontSize}pt; font-weight: bold; background: ${th.accent}; color: ${th.accentFg}; border: none; border-radius: ${c.radius}px; cursor: pointer; }
+.res { margin-top: 5px; font-weight: bold; word-break: break-all; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="row"><span>x:</span><input type="text" id="x"></div>
+  <div class="row"><span>y:</span><input type="text" id="y"></div>
+  <div class="row"><span>z:</span><input type="text" id="z"></div>
+  <div class="btn-row">
+    <button onclick="calc()">Пуск</button>
+    <button onclick="clr()">Очистить</button>
+  </div>
+  <div class="res" id="out">Результат a: </div>
+</div>
+<script>
+function clr() {
+  document.getElementById('x').value = '';
+  document.getElementById('y').value = '';
+  document.getElementById('z').value = '';
+  document.getElementById('out').innerText = 'Результат a: ';
+}
+function calc() {
+  const x = parseFloat(document.getElementById('x').value.replace(',', '.'));
+  const y = parseFloat(document.getElementById('y').value.replace(',', '.'));
+  const z = parseFloat(document.getElementById('z').value.replace(',', '.'));
+  if (isNaN(x) || isNaN(y) || isNaN(z)) {
+    document.getElementById('out').innerText = "Ошибка ввода чисел";
+    return;
+  }
+  const fx = x * x;
+  const prod = x * y;
+  let a;
+  if (prod > 0) {
+    const under = fx * y;
+    if (under < 0) {
+      document.getElementById('out').innerText = "Ошибка: f(x)*y < 0";
+      return;
+    }
+    a = Math.pow(fx + y, 2) - Math.sqrt(under);
+  } else if (prod < 0) {
+    a = Math.pow(fx + y, 2) + Math.sqrt(Math.abs(fx * y));
+  } else {
+    a = Math.pow(fx + y, 2) + 1;
+  }
+  document.getElementById('out').innerText = "Результат a = " + a.toFixed(6);
+}
+<\/script>
+</body>
+</html>`;
+  }
+};
+
+// Ticket 6
+gens[6] = {
+  pyside: function(c) {
+    const css = pysideCss(c);
+    const m = c.mathAlias;
+    const mImp = importMathStr(m);
+    const fmtX = fmtVal(c, "x", 4);
+    const fmtY = fmtVal(c, "y", 6);
+    return `import sys
+${mImp}
+from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QHeaderView
+
+class ${c.cls}(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("MainWin")
+        self.setWindowTitle("${c.title}")
+        self.resize(${c.wWidth + 40}, ${c.wHeight + 100})
+        self.setStyleSheet('''${css}''')
+        ${c.lay} = QVBoxLayout(self)
+
+        row1 = QHBoxLayout()
+        row1.addWidget(QLabel("a:", self))
+        self.${c.varInA} = QLineEdit("0.75", self)
+        row1.addWidget(self.${c.varInA})
+        row1.addWidget(QLabel("x0:", self))
+        self.${c.varInX} = QLineEdit("1.0", self)
+        row1.addWidget(self.${c.varInX})
+        row1.addWidget(QLabel("xk:", self))
+        self.in_xk = QLineEdit("5.0", self)
+        row1.addWidget(self.in_xk)
+        row1.addWidget(QLabel("dx:", self))
+        self.in_dx = QLineEdit("0.5", self)
+        row1.addWidget(self.in_dx)
+        ${c.lay}.addLayout(row1)
+
+        self.${c.varBtn} = QPushButton("Построить таблицу", self)
+        ${c.lay}.addWidget(self.${c.varBtn})
+
+        self.table = QTableWidget(self)
+        self.table.setColumnCount(2)
+        self.table.setHorizontalHeaderLabels(["x", "y = a * ln(x)"])
+        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        ${c.lay}.addWidget(self.table)
+
+        self.${c.varLblRes} = QLabel("", self)
+        ${c.lay}.addWidget(self.${c.varLblRes})
+
+        self.${c.varBtn}.clicked.connect(self.build_table)
+
+    def build_table(self):
+        try:
+            a = float(self.${c.varInA}.text().replace(",", "."))
+            x0 = float(self.${c.varInX}.text().replace(",", "."))
+            xk = float(self.in_xk.text().replace(",", "."))
+            dx = float(self.in_dx.text().replace(",", "."))
+            if dx <= 0:
+                self.${c.varLblRes}.setText("Ошибка: шаг dx должен быть > 0")
+                return
+            if x0 > xk:
+                self.${c.varLblRes}.setText("Ошибка: x0 > xk")
+                return
+            self.table.setRowCount(0)
+            x = x0
+            row = 0
+            while x <= xk + 1e-9:
+                self.table.insertRow(row)
+                self.table.setItem(row, 0, QTableWidgetItem(${fmtX}))
+                if x <= 0:
+                    self.table.setItem(row, 1, QTableWidgetItem("не опр. (x <= 0)"))
+                else:
+                    y = a * ${m}.log(x)
+                    self.table.setItem(row, 1, QTableWidgetItem(${fmtY}))
+                x = round(x + dx, 10)
+                row += 1
+            self.${c.varLblRes}.setText(f"Построено строк: {row}")
+        except ValueError:
+            self.${c.varLblRes}.setText("Ошибка ввода параметров")
+
+if __name__ == "__main__":
+    ${c.app} = QApplication(sys.argv)
+    ${c.win} = ${c.cls}()
+    ${c.win}.show()
+    sys.exit(${c.app}.exec())`;
+  },
+  tkinter: function(c) {
+    const tk = c.tkAlias;
+    const th = c.theme;
+    const m = c.mathAlias;
+    const mImp = importMathStr(m);
+    const fmtX = fmtVal(c, "x", 4);
+    const fmtY = fmtVal(c, "y", 6);
+    return `${importTkStr(tk)}
+from tkinter import ttk
+${mImp}
+
+${c.tkRoot} = ${tk}.Tk()
+${c.tkRoot}.title("${c.title}")
+${c.tkRoot}.geometry("${c.wWidth + 40}x${c.wHeight + 100}")
+${c.tkRoot}.configure(bg="${th.bg}")
+
+f_in = ${tk}.Frame(${c.tkRoot}, bg="${th.bg}")
+f_in.pack(fill="x", padx=10, pady=5)
+
+${tk}.Label(f_in, text="a:", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).grid(row=0, column=0)
+in_a = ${tk}.Entry(f_in, width=5, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+in_a.grid(row=0, column=1, padx=2)
+in_a.insert(0, "0.75")
+
+${tk}.Label(f_in, text="x0:", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).grid(row=0, column=2)
+in_x0 = ${tk}.Entry(f_in, width=5, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+in_x0.grid(row=0, column=3, padx=2)
+in_x0.insert(0, "1.0")
+
+${tk}.Label(f_in, text="xk:", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).grid(row=0, column=4)
+in_xk = ${tk}.Entry(f_in, width=5, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+in_xk.grid(row=0, column=5, padx=2)
+in_xk.insert(0, "5.0")
+
+${tk}.Label(f_in, text="dx:", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).grid(row=0, column=6)
+in_dx = ${tk}.Entry(f_in, width=5, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+in_dx.grid(row=0, column=7, padx=2)
+in_dx.insert(0, "0.5")
+
+lbl_status = ${tk}.Label(${c.tkRoot}, text="", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize}))
+
+tree = ttk.Treeview(${c.tkRoot}, columns=("x", "y"), show="headings", height=8)
+tree.heading("x", text="x")
+tree.heading("y", text="y = a * ln(x)")
+tree.pack(fill="both", expand=True, padx=10, pady=5)
+
+def calc():
+    for item in tree.get_children():
+        tree.delete(item)
+    try:
+        a = float(in_a.get().replace(",", "."))
+        x0 = float(in_x0.get().replace(",", "."))
+        xk = float(in_xk.get().replace(",", "."))
+        dx = float(in_dx.get().replace(",", "."))
+        if dx <= 0:
+            lbl_status.config(text="Ошибка: dx <= 0")
+            return
+        if x0 > xk:
+            lbl_status.config(text="Ошибка: x0 > xk")
+            return
+        x = x0
+        cnt = 0
+        while x <= xk + 1e-9:
+            if x <= 0:
+                tree.insert("", "end", values=(${fmtX}, "не опр."))
+            else:
+                y = a * ${m}.log(x)
+                tree.insert("", "end", values=(${fmtX}, ${fmtY}))
+            x = round(x + dx, 10)
+            cnt += 1
+        lbl_status.config(text=f"Построено: {cnt} строк")
+    except ValueError:
+        lbl_status.config(text="Ошибка ввода")
+
+btn = ${tk}.Button(${c.tkRoot}, text="Построить", command=calc, font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+btn.pack(pady=4)
+lbl_status.pack(pady=2)
+
+${c.tkRoot}.mainloop()`;
+  },
+  console: function(c) {
+    const m = c.mathAlias;
+    const mImp = importMathStr(m);
+    return `${mImp}
+
+try:
+    sa = input("a [0.75]: ").strip() or "0.75"
+    sx0 = input("x0 [1.0]: ").strip() or "1.0"
+    sxk = input("xk [5.0]: ").strip() or "5.0"
+    sdx = input("dx [0.5]: ").strip() or "0.5"
+    a = float(sa.replace(",", "."))
+    x0 = float(sx0.replace(",", "."))
+    xk = float(sxk.replace(",", "."))
+    dx = float(sdx.replace(",", "."))
+    if dx <= 0:
+        print("Ошибка: dx должно быть > 0")
+    elif x0 > xk:
+        print("Ошибка: x0 > xk")
+    else:
+        print(f"{'x':>10} | {'y = a * ln(x)':>18}")
+        print("-" * 32)
+        x = x0
+        while x <= xk + 1e-9:
+            if x <= 0:
+                print(f"{x:10.4f} | {'не определено':>18}")
+            else:
+                y = a * ${m}.log(x)
+                print(f"{x:10.4f} | {y:18.6f}")
+            x = round(x + dx, 10)
+except ValueError:
+    print("Ошибка ввода параметров")`;
+  },
+  htmljs: function(c) {
+    const th = c.theme;
+    return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${c.title}</title>
+<style>
+body { background-color: ${th.bg}; color: ${th.fg}; font-family: '${c.font}', sans-serif; font-size: ${c.fontSize}pt; margin: 0; padding: 15px; display: flex; justify-content: center; }
+.card { background: ${th.card}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; padding: 15px; width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 8px; }
+.row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+input { width: 50px; padding: 5px; font-size: ${c.fontSize}pt; background: ${th.inputBg}; color: ${th.inputFg}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; }
+button { padding: 7px; font-size: ${c.fontSize}pt; font-weight: bold; background: ${th.accent}; color: ${th.accentFg}; border: none; border-radius: ${c.radius}px; cursor: pointer; }
+table { width: 100%; border-collapse: collapse; margin-top: 5px; }
+th, td { border: 1px solid ${th.border}; padding: 4px 8px; text-align: center; font-size: ${Math.max(8, c.fontSize - 1)}pt; }
+th { background: ${th.accent}; color: ${th.accentFg}; }
+.table-wrap { max-height: 250px; overflow-y: auto; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="row">
+    <span>a:</span><input type="text" id="a" value="0.75">
+    <span>x0:</span><input type="text" id="x0" value="1.0">
+    <span>xk:</span><input type="text" id="xk" value="5.0">
+    <span>dx:</span><input type="text" id="dx" value="0.5">
+  </div>
+  <button onclick="calc()">Построить таблицу</button>
+  <div id="status"></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>x</th><th>y = a * ln(x)</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+</div>
+<script>
+function calc() {
+  const a = parseFloat(document.getElementById('a').value.replace(',', '.'));
+  const x0 = parseFloat(document.getElementById('x0').value.replace(',', '.'));
+  const xk = parseFloat(document.getElementById('xk').value.replace(',', '.'));
+  const dx = parseFloat(document.getElementById('dx').value.replace(',', '.'));
+  const tb = document.getElementById('tb');
+  tb.innerHTML = '';
+  if (isNaN(a) || isNaN(x0) || isNaN(xk) || isNaN(dx)) {
+    document.getElementById('status').innerText = 'Ошибка ввода';
+    return;
+  }
+  if (dx <= 0 || x0 > xk) {
+    document.getElementById('status').innerText = 'Ошибка: некорректный диапазон или шаг';
+    return;
+  }
+  let x = x0;
+  let cnt = 0;
+  while (x <= xk + 1e-9) {
+    const tr = document.createElement('tr');
+    const tdX = document.createElement('td');
+    tdX.innerText = x.toFixed(4);
+    const tdY = document.createElement('td');
+    if (x <= 0) {
+      tdY.innerText = 'не опр.';
+    } else {
+      tdY.innerText = (a * Math.log(x)).toFixed(6);
+    }
+    tr.appendChild(tdX);
+    tr.appendChild(tdY);
+    tb.appendChild(tr);
+    x = parseFloat((x + dx).toFixed(10));
+    cnt++;
+  }
+  document.getElementById('status').innerText = 'Строк: ' + cnt;
+}
+<\/script>
+</body>
+</html>`;
+  }
+};
+
+// Ticket 7
+gens[7] = {
+  pyside: function(c) {
+    const css = pysideCss(c);
+    const itemsPy = c.sampleStrings7.map(s => `"${s}"`).join(", ");
+    return `import sys
+from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QLabel, QComboBox, QPushButton
+
+class ${c.cls}(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("MainWin")
+        self.setWindowTitle("${c.title}")
+        self.resize(${c.wWidth + 40}, ${c.wHeight})
+        self.setStyleSheet('''${css}''')
+        ${c.lay} = QVBoxLayout(self)
+
+        ${c.lay}.addWidget(QLabel("Выберите строку:", self))
+        self.combo = QComboBox(self)
+        self.combo.addItems([${itemsPy}])
+        ${c.lay}.addWidget(self.combo)
+
+        self.${c.varBtn} = QPushButton("Посчитать число слов", self)
+        ${c.lay}.addWidget(self.${c.varBtn})
+
+        self.${c.varLblRes} = QLabel("Количество слов: ", self)
+        ${c.lay}.addWidget(self.${c.varLblRes})
+
+        self.${c.varBtn}.clicked.connect(self.count_words)
+
+    def count_words(self):
+        text = self.combo.currentText()
+        words = text.split()
+        self.${c.varLblRes}.setText(f"Количество слов: {len(words)}")
+
+if __name__ == "__main__":
+    ${c.app} = QApplication(sys.argv)
+    ${c.win} = ${c.cls}()
+    ${c.win}.show()
+    sys.exit(${c.app}.exec())`;
+  },
+  tkinter: function(c) {
+    const tk = c.tkAlias;
+    const th = c.theme;
+    const itemsPy = c.sampleStrings7.map(s => `"${s}"`).join(", ");
+    return `${importTkStr(tk)}
+from tkinter import ttk
+
+${c.tkRoot} = ${tk}.Tk()
+${c.tkRoot}.title("${c.title}")
+${c.tkRoot}.geometry("${c.wWidth + 40}x${c.wHeight}")
+${c.tkRoot}.configure(bg="${th.bg}")
+
+${tk}.Label(${c.tkRoot}, text="Выберите строку:", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).pack(pady=5)
+
+combo = ttk.Combobox(${c.tkRoot}, values=[${itemsPy}], state="readonly", width=45)
+combo.current(0)
+combo.pack(padx=10, pady=5)
+
+lbl_res = ${tk}.Label(${c.tkRoot}, text="Количество слов: ", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize}))
+
+def calc():
+    text = combo.get()
+    words = text.split()
+    lbl_res.config(text=f"Количество слов: {len(words)}")
+
+btn = ${tk}.Button(${c.tkRoot}, text="Посчитать число слов", command=calc, font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+btn.pack(pady=10)
+lbl_res.pack(pady=5)
+
+${c.tkRoot}.mainloop()`;
+  },
+  console: function(c) {
+    const itemsPy = c.sampleStrings7.map(s => `"${s}"`).join(", ");
+    return `strings = [${itemsPy}]
+print("Список строк:")
+for idx, s in enumerate(strings, 1):
+    print(f"{idx}. {s}")
+
+choice = input("Выберите номер строки (1-4): ").strip()
+try:
+    i = int(choice) - 1
+    if 0 <= i < len(strings):
+        selected = strings[i]
+        words = selected.split()
+        print(f"Выбрана строка: '{selected}'")
+        print(f"Количество слов: {len(words)}")
+    else:
+        print("Номер вне диапазона")
+except ValueError:
+    print("Некорректный ввод")`;
+  },
+  htmljs: function(c) {
+    const th = c.theme;
+    const options = c.sampleStrings7.map(s => `<option value="${s}">${s}</option>`).join("");
+    return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${c.title}</title>
+<style>
+body { background-color: ${th.bg}; color: ${th.fg}; font-family: '${c.font}', sans-serif; font-size: ${c.fontSize}pt; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; box-sizing: border-box; }
+.card { background: ${th.card}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; padding: 20px; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px; }
+select { padding: 8px; font-size: ${c.fontSize}pt; background: ${th.inputBg}; color: ${th.inputFg}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; }
+button { padding: 8px; font-size: ${c.fontSize}pt; font-weight: bold; background: ${th.accent}; color: ${th.accentFg}; border: none; border-radius: ${c.radius}px; cursor: pointer; }
+.res { font-weight: bold; margin-top: 5px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <label>Выберите строку:</label>
+  <select id="sel">${options}</select>
+  <button onclick="countWords()">Посчитать число слов</button>
+  <div class="res" id="out">Количество слов: </div>
+</div>
+<script>
+function countWords() {
+  const text = document.getElementById('sel').value;
+  const words = text.trim().split(/\\s+/).filter(Boolean);
+  document.getElementById('out').innerText = "Количество слов: " + words.length;
+}
+<\/script>
+</body>
+</html>`;
+  }
+};
+
+// Ticket 8
+gens[8] = {
+  pyside: function(c) {
+    const css = pysideCss(c);
+    const itemsPy = c.sampleStrings8.map(s => `"${s}"`).join(", ");
+    return `import sys
+from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QLabel, QComboBox, QPushButton, QLineEdit
+
+class ${c.cls}(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("MainWin")
+        self.setWindowTitle("${c.title}")
+        self.resize(${c.wWidth + 40}, ${c.wHeight})
+        self.setStyleSheet('''${css}''')
+        ${c.lay} = QVBoxLayout(self)
+
+        ${c.lay}.addWidget(QLabel("Исходная строка:", self))
+        self.combo = QComboBox(self)
+        self.combo.addItems([${itemsPy}])
+        ${c.lay}.addWidget(self.combo)
+
+        self.${c.varBtn} = QPushButton("Заменить 'А' на '*'", self)
+        ${c.lay}.addWidget(self.${c.varBtn})
+
+        ${c.lay}.addWidget(QLabel("Результат замены:", self))
+        self.${c.varOut} = QLineEdit(self)
+        self.${c.varOut}.setReadOnly(True)
+        ${c.lay}.addWidget(self.${c.varOut})
+
+        self.${c.varBtn}.clicked.connect(self.replace_letters)
+
+    def replace_letters(self):
+        text = self.combo.currentText()
+        res = text.replace("А", "*")
+        self.${c.varOut}.setText(res)
+
+if __name__ == "__main__":
+    ${c.app} = QApplication(sys.argv)
+    ${c.win} = ${c.cls}()
+    ${c.win}.show()
+    sys.exit(${c.app}.exec())`;
+  },
+  tkinter: function(c) {
+    const tk = c.tkAlias;
+    const th = c.theme;
+    const itemsPy = c.sampleStrings8.map(s => `"${s}"`).join(", ");
+    return `${importTkStr(tk)}
+from tkinter import ttk
+
+${c.tkRoot} = ${tk}.Tk()
+${c.tkRoot}.title("${c.title}")
+${c.tkRoot}.geometry("${c.wWidth + 40}x${c.wHeight}")
+${c.tkRoot}.configure(bg="${th.bg}")
+
+${tk}.Label(${c.tkRoot}, text="Исходная строка:", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).pack(pady=5)
+
+combo = ttk.Combobox(${c.tkRoot}, values=[${itemsPy}], state="readonly", width=45)
+combo.current(0)
+combo.pack(padx=10, pady=5)
+
+def do_replace():
+    text = combo.get()
+    res = text.replace("А", "*")
+    entry_out.config(state="normal")
+    entry_out.delete(0, ${tk}.END)
+    entry_out.insert(0, res)
+    entry_out.config(state="readonly")
+
+btn = ${tk}.Button(${c.tkRoot}, text="Заменить 'А' на '*'", command=do_replace, font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+btn.pack(pady=10)
+
+${tk}.Label(${c.tkRoot}, text="Результат:", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).pack(pady=2)
+entry_out = ${tk}.Entry(${c.tkRoot}, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}", state="readonly")
+entry_out.pack(padx=10, pady=5, fill="x")
+
+${c.tkRoot}.mainloop()`;
+  },
+  console: function(c) {
+    const itemsPy = c.sampleStrings8.map(s => `"${s}"`).join(", ");
+    return `strings = [${itemsPy}]
+print("Список строк:")
+for idx, s in enumerate(strings, 1):
+    print(f"{idx}. {s}")
+
+choice = input("Выберите номер (1-4): ").strip()
+try:
+    i = int(choice) - 1
+    if 0 <= i < len(strings):
+        s = strings[i]
+        res = s.replace("А", "*")
+        print(f"Исходная : {s}")
+        print(f"Результат: {res}")
+    else:
+        print("Номер вне диапазона")
+except ValueError:
+    print("Некорректный ввод")`;
+  },
+  htmljs: function(c) {
+    const th = c.theme;
+    const options = c.sampleStrings8.map(s => `<option value="${s}">${s}</option>`).join("");
+    return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${c.title}</title>
+<style>
+body { background-color: ${th.bg}; color: ${th.fg}; font-family: '${c.font}', sans-serif; font-size: ${c.fontSize}pt; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; box-sizing: border-box; }
+.card { background: ${th.card}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; padding: 20px; width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 10px; }
+select, input { padding: 8px; font-size: ${c.fontSize}pt; background: ${th.inputBg}; color: ${th.inputFg}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; }
+button { padding: 8px; font-size: ${c.fontSize}pt; font-weight: bold; background: ${th.accent}; color: ${th.accentFg}; border: none; border-radius: ${c.radius}px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="card">
+  <label>Исходная строка:</label>
+  <select id="sel">${options}</select>
+  <button onclick="rep()">Заменить 'А' на '*'</button>
+  <label>Результат:</label>
+  <input type="text" id="out" readonly>
+</div>
+<script>
+function rep() {
+  const text = document.getElementById('sel').value;
+  document.getElementById('out').value = text.replaceAll('А', '*');
+}
+<\/script>
+</body>
+</html>`;
+  }
+};
+
+// Ticket 9
+gens[9] = {
+  pyside: function(c) {
+    const css = pysideCss(c);
+    const rnd = c.randAlias;
+    const rndImp = importRandStr(rnd);
+    return `import sys
+${rndImp}
+from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QLineEdit
+
+class ${c.cls}(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("MainWin")
+        self.setWindowTitle("${c.title}")
+        self.resize(${c.wWidth + 40}, ${c.wHeight})
+        self.setStyleSheet('''${css}''')
+        ${c.lay} = QVBoxLayout(self)
+
+        self.arr = []
+        btn_box = QHBoxLayout()
+        self.${c.varBtnFill} = QPushButton("Заполнить", self)
+        self.${c.varBtnSwap} = QPushButton("Замена", self)
+        btn_box.addWidget(self.${c.varBtnFill})
+        btn_box.addWidget(self.${c.varBtnSwap})
+        ${c.lay}.addLayout(btn_box)
+
+        ${c.lay}.addWidget(QLabel("Исходный массив (10 чисел):", self))
+        self.orig_edit = QLineEdit(self)
+        self.orig_edit.setReadOnly(True)
+        ${c.lay}.addWidget(self.orig_edit)
+
+        ${c.lay}.addWidget(QLabel("После замены (наименьший с последним):", self))
+        self.res_edit = QLineEdit(self)
+        self.res_edit.setReadOnly(True)
+        ${c.lay}.addWidget(self.res_edit)
+
+        self.${c.varBtnFill}.clicked.connect(self.fill_arr)
+        self.${c.varBtnSwap}.clicked.connect(self.swap_arr)
+
+    def fill_arr(self):
+        self.arr = [${rnd}.randint(${c.randMin9}, ${c.randMax9}) for _ in range(10)]
+        self.orig_edit.setText(" ".join(map(str, self.arr)))
+        self.res_edit.clear()
+
+    def swap_arr(self):
+        if not self.arr:
+            return
+        min_idx = self.arr.index(min(self.arr))
+        self.arr[min_idx], self.arr[-1] = self.arr[-1], self.arr[min_idx]
+        self.res_edit.setText(" ".join(map(str, self.arr)))
+
+if __name__ == "__main__":
+    ${c.app} = QApplication(sys.argv)
+    ${c.win} = ${c.cls}()
+    ${c.win}.show()
+    sys.exit(${c.app}.exec())`;
+  },
+  tkinter: function(c) {
+    const tk = c.tkAlias;
+    const th = c.theme;
+    const rnd = c.randAlias;
+    const rndImp = importRandStr(rnd);
+    return `${importTkStr(tk)}
+${rndImp}
+
+${c.tkRoot} = ${tk}.Tk()
+${c.tkRoot}.title("${c.title}")
+${c.tkRoot}.geometry("${c.wWidth + 40}x${c.wHeight}")
+${c.tkRoot}.configure(bg="${th.bg}")
+
+arr = []
+
+btn_frame = ${tk}.Frame(${c.tkRoot}, bg="${th.bg}")
+btn_frame.pack(pady=8)
+
+def fill_arr():
+    global arr
+    arr = [${rnd}.randint(${c.randMin9}, ${c.randMax9}) for _ in range(10)]
+    entry_orig.config(state="normal")
+    entry_orig.delete(0, ${tk}.END)
+    entry_orig.insert(0, " ".join(map(str, arr)))
+    entry_orig.config(state="readonly")
+    entry_res.config(state="normal")
+    entry_res.delete(0, ${tk}.END)
+    entry_res.config(state="readonly")
+
+def swap_arr():
+    global arr
+    if not arr:
+        return
+    min_idx = arr.index(min(arr))
+    arr[min_idx], arr[-1] = arr[-1], arr[min_idx]
+    entry_res.config(state="normal")
+    entry_res.delete(0, ${tk}.END)
+    entry_res.insert(0, " ".join(map(str, arr)))
+    entry_res.config(state="readonly")
+
+b_fill = ${tk}.Button(btn_frame, text="Заполнить", command=fill_arr, font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+b_swap = ${tk}.Button(btn_frame, text="Замена", command=swap_arr, font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+b_fill.pack(side="left", padx=5)
+b_swap.pack(side="left", padx=5)
+
+${tk}.Label(${c.tkRoot}, text="Исходный массив (10 чисел):", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).pack(pady=2)
+entry_orig = ${tk}.Entry(${c.tkRoot}, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}", state="readonly")
+entry_orig.pack(fill="x", padx=10, pady=3)
+
+${tk}.Label(${c.tkRoot}, text="После замены (наименьший с последним):", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).pack(pady=2)
+entry_res = ${tk}.Entry(${c.tkRoot}, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}", state="readonly")
+entry_res.pack(fill="x", padx=10, pady=3)
+
+${c.tkRoot}.mainloop()`;
+  },
+  console: function(c) {
+    const rnd = c.randAlias;
+    const rndImp = importRandStr(rnd);
+    return `${rndImp}
+
+arr = []
+while True:
+    print("\\n1. Заполнить массив (10 чисел)")
+    print("2. Замена (наименьший с последним)")
+    print("3. Выход")
+    choice = input("Выберите действие: ").strip()
+    if choice == "1":
+        arr = [${rnd}.randint(${c.randMin9}, ${c.randMax9}) for _ in range(10)]
+        print(f"Исходный массив: {arr}")
+    elif choice == "2":
+        if not arr:
+            print("Массив пуст! Сначала заполните его.")
+        else:
+            min_val = min(arr)
+            min_idx = arr.index(min_val)
+            arr[min_idx], arr[-1] = arr[-1], arr[min_idx]
+            print(f"Наименьший элемент {min_val} на позиции {min_idx}")
+            print(f"Массив после замены: {arr}")
+    elif choice == "3":
+        break
+    else:
+        print("Неверный выбор")`;
+  },
+  htmljs: function(c) {
+    const th = c.theme;
+    return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${c.title}</title>
+<style>
+body { background-color: ${th.bg}; color: ${th.fg}; font-family: '${c.font}', sans-serif; font-size: ${c.fontSize}pt; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; box-sizing: border-box; }
+.card { background: ${th.card}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; padding: 20px; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 8px; }
+.btn-row { display: flex; gap: 8px; }
+button { flex: 1; padding: 8px; font-size: ${c.fontSize}pt; font-weight: bold; background: ${th.accent}; color: ${th.accentFg}; border: none; border-radius: ${c.radius}px; cursor: pointer; }
+input { padding: 8px; font-size: ${c.fontSize}pt; background: ${th.inputBg}; color: ${th.inputFg}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="btn-row">
+    <button onclick="fill()">Заполнить</button>
+    <button onclick="swap()">Замена</button>
+  </div>
+  <label>Исходный массив (10 чисел):</label>
+  <input type="text" id="orig" readonly>
+  <label>После замены (наименьший с последним):</label>
+  <input type="text" id="res" readonly>
+</div>
+<script>
+let arr = [];
+function fill() {
+  arr = Array.from({length: 10}, () => Math.floor(Math.random() * (${c.randMax9} - ${c.randMin9} + 1)) + ${c.randMin9});
+  document.getElementById('orig').value = arr.join(' ');
+  document.getElementById('res').value = '';
+}
+function swap() {
+  if (!arr.length) return;
+  let minVal = arr[0], minIdx = 0;
+  for (let i = 1; i < arr.length; i++) {
+    if (arr[i] < minVal) { minVal = arr[i]; minIdx = i; }
+  }
+  const tmp = arr[minIdx];
+  arr[minIdx] = arr[arr.length - 1];
+  arr[arr.length - 1] = tmp;
+  document.getElementById('res').value = arr.join(' ');
+}
+<\/script>
+</body>
+</html>`;
+  }
+};
+
+// Ticket 10
+gens[10] = {
+  pyside: function(c) {
+    const css = pysideCss(c);
+    const rnd = c.randAlias;
+    const rndImp = importRandStr(rnd);
+    return `import sys
+${rndImp}
+from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QLineEdit
+
+class ${c.cls}(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("MainWin")
+        self.setWindowTitle("${c.title}")
+        self.resize(${c.wWidth + 40}, ${c.wHeight})
+        self.setStyleSheet('''${css}''')
+        ${c.lay} = QVBoxLayout(self)
+
+        self.arr = []
+        btn_box = QHBoxLayout()
+        self.${c.varBtnFill} = QPushButton("Заполнить", self)
+        self.${c.varBtnSwap} = QPushButton("Замена", self)
+        btn_box.addWidget(self.${c.varBtnFill})
+        btn_box.addWidget(self.${c.varBtnSwap})
+        ${c.lay}.addLayout(btn_box)
+
+        ${c.lay}.addWidget(QLabel("Исходный массив (20 чисел):", self))
+        self.orig_edit = QLineEdit(self)
+        self.orig_edit.setReadOnly(True)
+        ${c.lay}.addWidget(self.orig_edit)
+
+        ${c.lay}.addWidget(QLabel("После замены (наибольший с первым):", self))
+        self.res_edit = QLineEdit(self)
+        self.res_edit.setReadOnly(True)
+        ${c.lay}.addWidget(self.res_edit)
+
+        self.${c.varBtnFill}.clicked.connect(self.fill_arr)
+        self.${c.varBtnSwap}.clicked.connect(self.swap_arr)
+
+    def fill_arr(self):
+        self.arr = [${rnd}.randint(${c.randMin10}, ${c.randMax10}) for _ in range(20)]
+        self.orig_edit.setText(" ".join(map(str, self.arr)))
+        self.res_edit.clear()
+
+    def swap_arr(self):
+        if not self.arr:
+            return
+        max_idx = self.arr.index(max(self.arr))
+        self.arr[max_idx], self.arr[0] = self.arr[0], self.arr[max_idx]
+        self.res_edit.setText(" ".join(map(str, self.arr)))
+
+if __name__ == "__main__":
+    ${c.app} = QApplication(sys.argv)
+    ${c.win} = ${c.cls}()
+    ${c.win}.show()
+    sys.exit(${c.app}.exec())`;
+  },
+  tkinter: function(c) {
+    const tk = c.tkAlias;
+    const th = c.theme;
+    const rnd = c.randAlias;
+    const rndImp = importRandStr(rnd);
+    return `${importTkStr(tk)}
+${rndImp}
+
+${c.tkRoot} = ${tk}.Tk()
+${c.tkRoot}.title("${c.title}")
+${c.tkRoot}.geometry("${c.wWidth + 40}x${c.wHeight}")
+${c.tkRoot}.configure(bg="${th.bg}")
+
+arr = []
+
+btn_frame = ${tk}.Frame(${c.tkRoot}, bg="${th.bg}")
+btn_frame.pack(pady=8)
+
+def fill_arr():
+    global arr
+    arr = [${rnd}.randint(${c.randMin10}, ${c.randMax10}) for _ in range(20)]
+    entry_orig.config(state="normal")
+    entry_orig.delete(0, ${tk}.END)
+    entry_orig.insert(0, " ".join(map(str, arr)))
+    entry_orig.config(state="readonly")
+    entry_res.config(state="normal")
+    entry_res.delete(0, ${tk}.END)
+    entry_res.config(state="readonly")
+
+def swap_arr():
+    global arr
+    if not arr:
+        return
+    max_idx = arr.index(max(arr))
+    arr[max_idx], arr[0] = arr[0], arr[max_idx]
+    entry_res.config(state="normal")
+    entry_res.delete(0, ${tk}.END)
+    entry_res.insert(0, " ".join(map(str, arr)))
+    entry_res.config(state="readonly")
+
+b_fill = ${tk}.Button(btn_frame, text="Заполнить", command=fill_arr, font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+b_swap = ${tk}.Button(btn_frame, text="Замена", command=swap_arr, font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+b_fill.pack(side="left", padx=5)
+b_swap.pack(side="left", padx=5)
+
+${tk}.Label(${c.tkRoot}, text="Исходный массив (20 чисел):", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).pack(pady=2)
+entry_orig = ${tk}.Entry(${c.tkRoot}, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}", state="readonly")
+entry_orig.pack(fill="x", padx=10, pady=3)
+
+${tk}.Label(${c.tkRoot}, text="После замены (наибольший с первым):", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).pack(pady=2)
+entry_res = ${tk}.Entry(${c.tkRoot}, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}", state="readonly")
+entry_res.pack(fill="x", padx=10, pady=3)
+
+${c.tkRoot}.mainloop()`;
+  },
+  console: function(c) {
+    const rnd = c.randAlias;
+    const rndImp = importRandStr(rnd);
+    return `${rndImp}
+
+arr = []
+while True:
+    print("\\n1. Заполнить массив (20 чисел)")
+    print("2. Замена (наибольший с первым)")
+    print("3. Выход")
+    choice = input("Выберите действие: ").strip()
+    if choice == "1":
+        arr = [${rnd}.randint(${c.randMin10}, ${c.randMax10}) for _ in range(20)]
+        print(f"Исходный массив: {arr}")
+    elif choice == "2":
+        if not arr:
+            print("Массив пуст! Сначала заполните его.")
+        else:
+            max_val = max(arr)
+            max_idx = arr.index(max_val)
+            arr[max_idx], arr[0] = arr[0], arr[max_idx]
+            print(f"Наибольший элемент {max_val} на позиции {max_idx}")
+            print(f"Массив после замены: {arr}")
+    elif choice == "3":
+        break
+    else:
+        print("Неверный выбор")`;
+  },
+  htmljs: function(c) {
+    const th = c.theme;
+    return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${c.title}</title>
+<style>
+body { background-color: ${th.bg}; color: ${th.fg}; font-family: '${c.font}', sans-serif; font-size: ${c.fontSize}pt; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; box-sizing: border-box; }
+.card { background: ${th.card}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; padding: 20px; width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 8px; }
+.btn-row { display: flex; gap: 8px; }
+button { flex: 1; padding: 8px; font-size: ${c.fontSize}pt; font-weight: bold; background: ${th.accent}; color: ${th.accentFg}; border: none; border-radius: ${c.radius}px; cursor: pointer; }
+input { padding: 8px; font-size: ${c.fontSize}pt; background: ${th.inputBg}; color: ${th.inputFg}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="btn-row">
+    <button onclick="fill()">Заполнить</button>
+    <button onclick="swap()">Замена</button>
+  </div>
+  <label>Исходный массив (20 чисел):</label>
+  <input type="text" id="orig" readonly>
+  <label>После замены (наибольший с первым):</label>
+  <input type="text" id="res" readonly>
+</div>
+<script>
+let arr = [];
+function fill() {
+  arr = Array.from({length: 20}, () => Math.floor(Math.random() * (${c.randMax10} - ${c.randMin10} + 1)) + ${c.randMin10});
+  document.getElementById('orig').value = arr.join(' ');
+  document.getElementById('res').value = '';
+}
+function swap() {
+  if (!arr.length) return;
+  let maxVal = arr[0], maxIdx = 0;
+  for (let i = 1; i < arr.length; i++) {
+    if (arr[i] > maxVal) { maxVal = arr[i]; maxIdx = i; }
+  }
+  const tmp = arr[maxIdx];
+  arr[maxIdx] = arr[0];
+  arr[0] = tmp;
+  document.getElementById('res').value = arr.join(' ');
+}
+<\/script>
+</body>
+</html>`;
+  }
+};
+
+// Ticket 11
+gens[11] = {
+  pyside: function(c) {
+    const css = pysideCss(c);
+    const rnd = c.randAlias;
+    const rndImp = importRandStr(rnd);
+    return `import sys
+${rndImp}
+from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QTextEdit
+
+class ${c.cls}(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("MainWin")
+        self.setWindowTitle("${c.title}")
+        self.resize(${c.wWidth + 40}, ${c.wHeight + 40})
+        self.setStyleSheet('''${css}''')
+        ${c.lay} = QVBoxLayout(self)
+
+        self.arr = []
+        btn_box = QHBoxLayout()
+        self.${c.varBtnFill} = QPushButton("Заполнить", self)
+        self.${c.varBtn} = QPushButton("Посчитать", self)
+        btn_box.addWidget(self.${c.varBtnFill})
+        btn_box.addWidget(self.${c.varBtn})
+        ${c.lay}.addLayout(btn_box)
+
+        ${c.lay}.addWidget(QLabel("Массив A (25 вещественных чисел):", self))
+        self.txt_arr = QTextEdit(self)
+        self.txt_arr.setReadOnly(True)
+        ${c.lay}.addWidget(self.txt_arr)
+
+        self.lbl_neg = QLabel("Отрицательных (< 0): ", self)
+        self.lbl_rng = QLabel("На отрезке [6, 11]: ", self)
+        ${c.lay}.addWidget(self.lbl_neg)
+        ${c.lay}.addWidget(self.lbl_rng)
+
+        self.${c.varBtnFill}.clicked.connect(self.fill_arr)
+        self.${c.varBtn}.clicked.connect(self.calc_stats)
+
+    def fill_arr(self):
+        self.arr = [round(${rnd}.uniform(${c.randMin11}, ${c.randMax11}), 2) for _ in range(25)]
+        self.txt_arr.setText("  ".join(f"{x:.2f}" for x in self.arr))
+        self.lbl_neg.setText("Отрицательных (< 0): ")
+        self.lbl_rng.setText("На отрезке [6, 11]: ")
+
+    def calc_stats(self):
+        if not self.arr:
+            return
+        cnt_neg = sum(1 for x in self.arr if x < 0)
+        cnt_rng = sum(1 for x in self.arr if 6.0 <= x <= 11.0)
+        self.lbl_neg.setText(f"Отрицательных (< 0): {cnt_neg}")
+        self.lbl_rng.setText(f"На отрезке [6, 11]: {cnt_rng}")
+
+if __name__ == "__main__":
+    ${c.app} = QApplication(sys.argv)
+    ${c.win} = ${c.cls}()
+    ${c.win}.show()
+    sys.exit(${c.app}.exec())`;
+  },
+  tkinter: function(c) {
+    const tk = c.tkAlias;
+    const th = c.theme;
+    const rnd = c.randAlias;
+    const rndImp = importRandStr(rnd);
+    return `${importTkStr(tk)}
+${rndImp}
+
+${c.tkRoot} = ${tk}.Tk()
+${c.tkRoot}.title("${c.title}")
+${c.tkRoot}.geometry("${c.wWidth + 40}x${c.wHeight + 40}")
+${c.tkRoot}.configure(bg="${th.bg}")
+
+arr = []
+
+btn_frame = ${tk}.Frame(${c.tkRoot}, bg="${th.bg}")
+btn_frame.pack(pady=8)
+
+def fill_arr():
+    global arr
+    arr = [round(${rnd}.uniform(${c.randMin11}, ${c.randMax11}), 2) for _ in range(25)]
+    txt.config(state="normal")
+    txt.delete("1.0", ${tk}.END)
+    txt.insert(${tk}.END, "  ".join(f"{x:.2f}" for x in arr))
+    txt.config(state="disabled")
+    lbl_neg.config(text="Отрицательных (< 0): ")
+    lbl_rng.config(text="На отрезке [6, 11]: ")
+
+def calc_stats():
+    global arr
+    if not arr:
+        return
+    cnt_neg = sum(1 for x in arr if x < 0)
+    cnt_rng = sum(1 for x in arr if 6.0 <= x <= 11.0)
+    lbl_neg.config(text=f"Отрицательных (< 0): {cnt_neg}")
+    lbl_rng.config(text=f"На отрезке [6, 11]: {cnt_rng}")
+
+b_fill = ${tk}.Button(btn_frame, text="Заполнить", command=fill_arr, font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+b_calc = ${tk}.Button(btn_frame, text="Посчитать", command=calc_stats, font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+b_fill.pack(side="left", padx=5)
+b_calc.pack(side="left", padx=5)
+
+${tk}.Label(${c.tkRoot}, text="Массив A (25 вещественных чисел):", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).pack(pady=2)
+
+txt = ${tk}.Text(${c.tkRoot}, height=4, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+txt.pack(fill="x", padx=10, pady=5)
+txt.config(state="disabled")
+
+lbl_neg = ${tk}.Label(${c.tkRoot}, text="Отрицательных (< 0): ", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize}))
+lbl_rng = ${tk}.Label(${c.tkRoot}, text="На отрезке [6, 11]: ", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize}))
+lbl_neg.pack(pady=2)
+lbl_rng.pack(pady=2)
+
+${c.tkRoot}.mainloop()`;
+  },
+  console: function(c) {
+    const rnd = c.randAlias;
+    const rndImp = importRandStr(rnd);
+    return `${rndImp}
+
+arr = []
+while True:
+    print("\\n1. Заполнить массив (25 чисел)")
+    print("2. Посчитать статистики")
+    print("3. Выход")
+    choice = input("Выберите действие: ").strip()
+    if choice == "1":
+        arr = [round(${rnd}.uniform(${c.randMin11}, ${c.randMax11}), 2) for _ in range(25)]
+        print(f"Массив A: {arr}")
+    elif choice == "2":
+        if not arr:
+            print("Массив пуст! Заполните его.")
+        else:
+            cnt_neg = sum(1 for x in arr if x < 0)
+            cnt_rng = sum(1 for x in arr if 6.0 <= x <= 11.0)
+            print(f"Количество отрицательных (< 0): {cnt_neg}")
+            print(f"Количество на отрезке [6, 11]: {cnt_rng}")
+    elif choice == "3":
+        break
+    else:
+        print("Неверный выбор")`;
+  },
+  htmljs: function(c) {
+    const th = c.theme;
+    return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${c.title}</title>
+<style>
+body { background-color: ${th.bg}; color: ${th.fg}; font-family: '${c.font}', sans-serif; font-size: ${c.fontSize}pt; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; box-sizing: border-box; }
+.card { background: ${th.card}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; padding: 20px; width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 8px; }
+.btn-row { display: flex; gap: 8px; }
+button { flex: 1; padding: 8px; font-size: {c.fontSize}pt; font-weight: bold; background: ${th.accent}; color: ${th.accentFg}; border: none; border-radius: ${c.radius}px; cursor: pointer; }
+textarea { padding: 8px; font-size: ${c.fontSize}pt; background: ${th.inputBg}; color: ${th.inputFg}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; height: 70px; resize: none; }
+.res { font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="btn-row">
+    <button onclick="fill()">Заполнить</button>
+    <button onclick="calc()">Посчитать</button>
+  </div>
+  <label>Массив A (25 вещественных чисел):</label>
+  <textarea id="arr_box" readonly></textarea>
+  <div class="res" id="neg">Отрицательных (< 0): </div>
+  <div class="res" id="rng">На отрезке [6, 11]: </div>
+</div>
+<script>
+let arr = [];
+function fill() {
+  arr = Array.from({length: 25}, () => parseFloat((Math.random() * (${c.randMax11} - ${c.randMin11}) + ${c.randMin11}).toFixed(2)));
+  document.getElementById('arr_box').value = arr.map(x => x.toFixed(2)).join('  ');
+  document.getElementById('neg').innerText = 'Отрицательных (< 0): ';
+  document.getElementById('rng').innerText = 'На отрезке [6, 11]: ';
+}
+function calc() {
+  if (!arr.length) return;
+  const neg = arr.filter(x => x < 0).length;
+  const rng = arr.filter(x => x >= 6 && x <= 11).length;
+  document.getElementById('neg').innerText = 'Отрицательных (< 0): ' + neg;
+  document.getElementById('rng').innerText = 'На отрезке [6, 11]: ' + rng;
+}
+<\/script>
+</body>
+</html>`;
+  }
+};
+
+// Ticket 12
+gens[12] = {
+  pyside: function(c) {
+    const css = pysideCss(c);
+    const rnd = c.randAlias;
+    const rndImp = importRandStr(rnd);
+    return `import sys
+${rndImp}
+from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QLineEdit, QTableWidget, QTableWidgetItem, QHeaderView
+
+class ${c.cls}(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("MainWin")
+        self.setWindowTitle("${c.title}")
+        self.resize(${c.wWidth + 120}, ${c.wHeight + 160})
+        self.setStyleSheet('''${css}''')
+        ${c.lay} = QVBoxLayout(self)
+
+        self.matrix = []
+        btn_box = QHBoxLayout()
+        self.${c.varBtnFill} = QPushButton("Заполнить 15x15", self)
+        self.${c.varBtn} = QPushButton("Максимум побочной диагонали", self)
+        btn_box.addWidget(self.${c.varBtnFill})
+        btn_box.addWidget(self.${c.varBtn})
+        ${c.lay}.addLayout(btn_box)
+
+        self.table = QTableWidget(15, 15, self)
+        for i in range(15):
+            self.table.horizontalHeader().setSectionResizeMode(i, QHeaderView.ResizeMode.Stretch)
+        ${c.lay}.addWidget(self.table)
+
+        row_res = QHBoxLayout()
+        row_res.addWidget(QLabel("Максимум на побочной диагонали:", self))
+        self.out_res = QLineEdit(self)
+        self.out_res.setReadOnly(True)
+        row_res.addWidget(self.out_res)
+        ${c.lay}.addLayout(row_res)
+
+        self.${c.varBtnFill}.clicked.connect(self.fill_mat)
+        self.${c.varBtn}.clicked.connect(self.find_diag_max)
+
+    def fill_mat(self):
+        self.matrix = [[${rnd}.randint(${c.randMin12}, ${c.randMax12}) for _ in range(15)] for _ in range(15)]
+        for r in range(15):
+            for col in range(15):
+                self.table.setItem(r, col, QTableWidgetItem(str(self.matrix[r][col])))
+        self.out_res.clear()
+
+    def find_diag_max(self):
+        if not self.matrix:
+            return
+        diag_vals = [self.matrix[i][14 - i] for i in range(15)]
+        self.out_res.setText(str(max(diag_vals)))
+
+if __name__ == "__main__":
+    ${c.app} = QApplication(sys.argv)
+    ${c.win} = ${c.cls}()
+    ${c.win}.show()
+    sys.exit(${c.app}.exec())`;
+  },
+  tkinter: function(c) {
+    const tk = c.tkAlias;
+    const th = c.theme;
+    const rnd = c.randAlias;
+    const rndImp = importRandStr(rnd);
+    return `${importTkStr(tk)}
+${rndImp}
+
+${c.tkRoot} = ${tk}.Tk()
+${c.tkRoot}.title("${c.title}")
+${c.tkRoot}.geometry("${c.wWidth + 120}x${c.wHeight + 160}")
+${c.tkRoot}.configure(bg="${th.bg}")
+
+matrix = []
+
+btn_frame = ${tk}.Frame(${c.tkRoot}, bg="${th.bg}")
+btn_frame.pack(pady=6)
+
+def fill_mat():
+    global matrix
+    matrix = [[${rnd}.randint(${c.randMin12}, ${c.randMax12}) for _ in range(15)] for _ in range(15)]
+    txt.config(state="normal")
+    txt.delete("1.0", ${tk}.END)
+    for row in matrix:
+        txt.insert(${tk}.END, " ".join(f"{v:4d}" for v in row) + "\\n")
+    txt.config(state="disabled")
+    entry_res.config(state="normal")
+    entry_res.delete(0, ${tk}.END)
+    entry_res.config(state="readonly")
+
+def find_diag_max():
+    global matrix
+    if not matrix:
+        return
+    val = max(matrix[i][14 - i] for i in range(15))
+    entry_res.config(state="normal")
+    entry_res.delete(0, ${tk}.END)
+    entry_res.insert(0, str(val))
+    entry_res.config(state="readonly")
+
+b_fill = ${tk}.Button(btn_frame, text="Заполнить 15x15", command=fill_mat, font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+b_calc = ${tk}.Button(btn_frame, text="Максимум диагонали", command=find_diag_max, font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+b_fill.pack(side="left", padx=5)
+b_calc.pack(side="left", padx=5)
+
+txt = ${tk}.Text(${c.tkRoot}, height=15, width=65, font=("Courier", 8), bg="${th.inputBg}", fg="${th.inputFg}")
+txt.pack(padx=10, pady=5, fill="both", expand=True)
+txt.config(state="disabled")
+
+f_res = ${tk}.Frame(${c.tkRoot}, bg="${th.bg}")
+f_res.pack(pady=5, fill="x", padx=10)
+${tk}.Label(f_res, text="Макс. на побочной диагонали:", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).pack(side="left")
+entry_res = ${tk}.Entry(f_res, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}", state="readonly", width=10)
+entry_res.pack(side="left", padx=5)
+
+${c.tkRoot}.mainloop()`;
+  },
+  console: function(c) {
+    const rnd = c.randAlias;
+    const rndImp = importRandStr(rnd);
+    return `${rndImp}
+
+matrix = []
+while True:
+    print("\\n1. Заполнить матрицу 15x15")
+    print("2. Найти максимум на побочной диагонали")
+    print("3. Выход")
+    choice = input("Выберите действие: ").strip()
+    if choice == "1":
+        matrix = [[${rnd}.randint(${c.randMin12}, ${c.randMax12}) for _ in range(15)] for _ in range(15)]
+        print("Матрица 15x15:")
+        for r in matrix:
+            print(" ".join(f"{v:4d}" for v in r))
+    elif choice == "2":
+        if not matrix:
+            print("Матрица пуста! Заполните ее.")
+        else:
+            diag = [matrix[i][14 - i] for i in range(15)]
+            print(f"Элементы побочной диагонали: {diag}")
+            print(f"Максимальный элемент: {max(diag)}")
+    elif choice == "3":
+        break
+    else:
+        print("Неверный выбор")`;
+  },
+  htmljs: function(c) {
+    const th = c.theme;
+    return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${c.title}</title>
+<style>
+body { background-color: ${th.bg}; color: ${th.fg}; font-family: '${c.font}', sans-serif; font-size: ${c.fontSize}pt; margin: 0; padding: 15px; display: flex; justify-content: center; }
+.card { background: ${th.card}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; padding: 15px; width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 8px; }
+.btn-row { display: flex; gap: 8px; }
+button { flex: 1; padding: 8px; font-size: ${c.fontSize}pt; font-weight: bold; background: ${th.accent}; color: ${th.accentFg}; border: none; border-radius: ${c.radius}px; cursor: pointer; }
+pre { background: ${th.inputBg}; color: ${th.inputFg}; border: 1px solid {th.border}; border-radius: ${c.radius}px; padding: 8px; font-size: 8pt; font-family: monospace; overflow: auto; max-height: 240px; }
+input { padding: 6px; font-size: ${c.fontSize}pt; background: ${th.inputBg}; color: ${th.inputFg}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; }
+.res-row { display: flex; align-items: center; gap: 8px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="btn-row">
+    <button onclick="fill()">Заполнить 15x15</button>
+    <button onclick="calc()">Максимум диагонали</button>
+  </div>
+  <pre id="mat">Матрица не заполнена</pre>
+  <div class="res-row">
+    <span>Максимум на побочной диагонали:</span>
+    <input type="text" id="res" readonly style="width: 80px;">
+  </div>
+</div>
+<script>
+let mat = [];
+function fill() {
+  mat = Array.from({length: 15}, () => Array.from({length: 15}, () => Math.floor(Math.random() * (${c.randMax12} - ${c.randMin12} + 1)) + ${c.randMin12}));
+  let txt = '';
+  for (let r = 0; r < 15; r++) {
+    txt += mat[r].map(v => (v >= 0 ? ' ' : '') + String(v).padStart(3, ' ')).join(' ') + '\\n';
+  }
+  document.getElementById('mat').innerText = txt;
+  document.getElementById('res').value = '';
+}
+function calc() {
+  if (!mat.length) return;
+  let maxV = mat[0][14];
+  for (let i = 1; i < 15; i++) {
+    if (mat[i][14 - i] > maxV) maxV = mat[i][14 - i];
+  }
+  document.getElementById('res').value = maxV;
+}
+<\/script>
+</body>
+</html>`;
+  }
+};
+
+// Ticket 13
+gens[13] = {
+  pyside: function(c) {
+    const css = pysideCss(c);
+    const rnd = c.randAlias;
+    const rndImp = importRandStr(rnd);
+    return `import sys
+${rndImp}
+from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QLineEdit, QTableWidget, QTableWidgetItem, QHeaderView
+
+class ${c.cls}(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("MainWin")
+        self.setWindowTitle("${c.title}")
+        self.resize(${c.wWidth + 60}, ${c.wHeight + 100})
+        self.setStyleSheet('''${css}''')
+        ${c.lay} = QVBoxLayout(self)
+
+        self.matrix = []
+        btn_box = QHBoxLayout()
+        self.${c.varBtnFill} = QPushButton("Заполнить", self)
+        self.${c.varBtn} = QPushButton("Обработка", self)
+        btn_box.addWidget(self.${c.varBtnFill})
+        btn_box.addWidget(self.${c.varBtn})
+        ${c.lay}.addLayout(btn_box)
+
+        self.table = QTableWidget(10, 5, self)
+        for i in range(5):
+            self.table.horizontalHeader().setSectionResizeMode(i, QHeaderView.ResizeMode.Stretch)
+        ${c.lay}.addWidget(self.table)
+
+        row_res = QHBoxLayout()
+        row_res.addWidget(QLabel("Количество положительных (> 0):", self))
+        self.out_res = QLineEdit(self)
+        self.out_res.setReadOnly(True)
+        row_res.addWidget(self.out_res)
+        ${c.lay}.addLayout(row_res)
+
+        self.${c.varBtnFill}.clicked.connect(self.fill_mat)
+        self.${c.varBtn}.clicked.connect(self.process_mat)
+
+    def fill_mat(self):
+        self.matrix = [[${rnd}.randint(${c.randMin13}, ${c.randMax13}) for _ in range(5)] for _ in range(10)]
+        for r in range(10):
+            for col in range(5):
+                self.table.setItem(r, col, QTableWidgetItem(str(self.matrix[r][col])))
+        self.out_res.clear()
+
+    def process_mat(self):
+        if not self.matrix:
+            return
+        cnt = sum(1 for row in self.matrix for val in row if val > 0)
+        self.out_res.setText(str(cnt))
+
+if __name__ == "__main__":
+    ${c.app} = QApplication(sys.argv)
+    ${c.win} = ${c.cls}()
+    ${c.win}.show()
+    sys.exit(${c.app}.exec())`;
+  },
+  tkinter: function(c) {
+    const tk = c.tkAlias;
+    const th = c.theme;
+    const rnd = c.randAlias;
+    const rndImp = importRandStr(rnd);
+    return `${importTkStr(tk)}
+${rndImp}
+
+${c.tkRoot} = ${tk}.Tk()
+${c.tkRoot}.title("${c.title}")
+${c.tkRoot}.geometry("${c.wWidth + 60}x${c.wHeight + 100}")
+${c.tkRoot}.configure(bg="${th.bg}")
+
+matrix = []
+
+btn_frame = ${tk}.Frame(${c.tkRoot}, bg="${th.bg}")
+btn_frame.pack(pady=6)
+
+def fill_mat():
+    global matrix
+    matrix = [[${rnd}.randint(${c.randMin13}, ${c.randMax13}) for _ in range(5)] for _ in range(10)]
+    txt.config(state="normal")
+    txt.delete("1.0", ${tk}.END)
+    for row in matrix:
+        txt.insert(${tk}.END, " ".join(f"{v:5d}" for v in row) + "\\n")
+    txt.config(state="disabled")
+    entry_res.config(state="normal")
+    entry_res.delete(0, ${tk}.END)
+    entry_res.config(state="readonly")
+
+def process_mat():
+    global matrix
+    if not matrix:
+        return
+    cnt = sum(1 for row in matrix for val in row if val > 0)
+    entry_res.config(state="normal")
+    entry_res.delete(0, ${tk}.END)
+    entry_res.insert(0, str(cnt))
+    entry_res.config(state="readonly")
+
+b_fill = ${tk}.Button(btn_frame, text="Заполнить", command=fill_mat, font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+b_proc = ${tk}.Button(btn_frame, text="Обработка", command=process_mat, font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+b_fill.pack(side="left", padx=5)
+b_proc.pack(side="left", padx=5)
+
+txt = ${tk}.Text(${c.tkRoot}, height=11, width=35, font=("Courier", 10), bg="${th.inputBg}", fg="${th.inputFg}")
+txt.pack(padx=10, pady=5, fill="both", expand=True)
+txt.config(state="disabled")
+
+f_res = ${tk}.Frame(${c.tkRoot}, bg="${th.bg}")
+f_res.pack(pady=5, fill="x", padx=10)
+${tk}.Label(f_res, text="Количество положительных (> 0):", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).pack(side="left")
+entry_res = ${tk}.Entry(f_res, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}", state="readonly", width=8)
+entry_res.pack(side="left", padx=5)
+
+${c.tkRoot}.mainloop()`;
+  },
+  console: function(c) {
+    const rnd = c.randAlias;
+    const rndImp = importRandStr(rnd);
+    return `${rndImp}
+
+matrix = []
+while True:
+    print("\\n1. Заполнить матрицу 10x5")
+    print("2. Обработка (число элементов > 0)")
+    print("3. Выход")
+    choice = input("Выберите действие: ").strip()
+    if choice == "1":
+        matrix = [[${rnd}.randint(${c.randMin13}, ${c.randMax13}) for _ in range(5)] for _ in range(10)]
+        print("Матрица 10x5:")
+        for r in matrix:
+            print(" ".join(f"{v:4d}" for v in r))
+    elif choice == "2":
+        if not matrix:
+            print("Матрица пуста! Заполните ее.")
+        else:
+            cnt = sum(1 for row in matrix for val in row if val > 0)
+            print(f"Количество положительных элементов (> 0): {cnt}")
+    elif choice == "3":
+        break
+    else:
+        print("Неверный выбор")`;
+  },
+  htmljs: function(c) {
+    const th = c.theme;
+    return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${c.title}</title>
+<style>
+body { background-color: ${th.bg}; color: ${th.fg}; font-family: '${c.font}', sans-serif; font-size: ${c.fontSize}pt; margin: 0; padding: 15px; display: flex; justify-content: center; }
+.card { background: ${th.card}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; padding: 15px; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 8px; }
+.btn-row { display: flex; gap: 8px; }
+button { flex: 1; padding: 8px; font-size: ${c.fontSize}pt; font-weight: bold; background: ${th.accent}; color: ${th.accentFg}; border: none; border-radius: ${c.radius}px; cursor: pointer; }
+pre { background: ${th.inputBg}; color: ${th.inputFg}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; padding: 8px; font-size: 9pt; font-family: monospace; overflow: auto; max-height: 200px; }
+input { padding: 6px; font-size: ${c.fontSize}pt; background: ${th.inputBg}; color: ${th.inputFg}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; }
+.res-row { display: flex; align-items: center; gap: 8px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="btn-row">
+    <button onclick="fill()">Заполнить</button>
+    <button onclick="proc()">Обработка</button>
+  </div>
+  <pre id="mat">Матрица не заполнена</pre>
+  <div class="res-row">
+    <span>Положительных элементов (> 0):</span>
+    <input type="text" id="res" readonly style="width: 70px;">
+  </div>
+</div>
+<script>
+let mat = [];
+function fill() {
+  mat = Array.from({length: 10}, () => Array.from({length: 5}, () => Math.floor(Math.random() * (${c.randMax13} - ${c.randMin13} + 1)) + ${c.randMin13}));
+  let txt = '';
+  for (let r = 0; r < 10; r++) {
+    txt += mat[r].map(v => (v >= 0 ? ' ' : '') + String(v).padStart(3, ' ')).join('  ') + '\\n';
+  }
+  document.getElementById('mat').innerText = txt;
+  document.getElementById('res').value = '';
+}
+function proc() {
+  if (!mat.length) return;
+  let cnt = 0;
+  for (let r = 0; r < 10; r++) {
+    for (let col = 0; col < 5; col++) {
+      if (mat[r][col] > 0) cnt++;
+    }
+  }
+  document.getElementById('res').value = cnt;
+}
+<\/script>
+</body>
+</html>`;
+  }
+};
+
+// Ticket 15
+gens[15] = {
+  pyside: function(c) {
+    const css = pysideCss(c);
+    const triColor = c.triColor;
+    return `import sys
+from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QPushButton, QLabel
+from PySide6.QtCore import Qt, QPoint
+from PySide6.QtGui import QPainter, QPolygon, QColor, QFont
+
+class TriangleWindow(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.resize(320, 280)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(50, 140, 50, 25)
+        lay.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        lbl = QLabel("GREENPEACE", self)
+        lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        lbl.setFont(QFont("${c.font}", 14, QFont.Weight.Bold))
+        lbl.setStyleSheet("color: white;")
+        lay.addWidget(lbl)
+        btn_close = QPushButton("Закрыть", self)
+        btn_close.setStyleSheet("background-color: white; color: #064e3b; font-weight: bold; padding: 6px 12px; border-radius: 4px;")
+        btn_close.clicked.connect(self.close)
+        lay.addWidget(btn_close)
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        w, h = self.width(), self.height()
+        points = [QPoint(w // 2, 0), QPoint(w, h), QPoint(0, h)]
+        painter.setBrush(QColor("${triColor}"))
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.drawPolygon(QPolygon(points))
+
+class ${c.cls}(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("MainWin")
+        self.setWindowTitle("${c.title}")
+        self.setStyleSheet('''${css}''')
+        ${c.lay} = QVBoxLayout(self)
+        self.btn_open = QPushButton("Открыть окно Greenpeace", self)
+        self.btn_open.setFixedHeight(50)
+        ${c.lay}.addWidget(self.btn_open)
+        self.tri_win = None
+        self.btn_open.clicked.connect(self.open_triangle)
+
+    def open_triangle(self):
+        if not self.tri_win:
+            self.tri_win = TriangleWindow()
+        self.tri_win.show()
+
+if __name__ == "__main__":
+    ${c.app} = QApplication(sys.argv)
+    ${c.win} = ${c.cls}()
+    ${c.win}.showMaximized()
+    sys.exit(${c.app}.exec())`;
+  },
+  tkinter: function(c) {
+    const tk = c.tkAlias;
+    const th = c.theme;
+    const triColor = c.triColor;
+    return `${importTkStr(tk)}
+
+${c.tkRoot} = ${tk}.Tk()
+${c.tkRoot}.title("${c.title}")
+try:
+    ${c.tkRoot}.state("zoomed")
+except Exception:
+    ${c.tkRoot}.geometry("800x600")
+${c.tkRoot}.configure(bg="${th.bg}")
+
+def open_greenpeace():
+    top = ${tk}.Toplevel(${c.tkRoot})
+    top.title("Greenpeace")
+    top.geometry("340x300")
+    top.configure(bg="${th.bg}")
+    cv = ${tk}.Canvas(top, width=320, height=260, bg="${th.bg}", highlightthickness=0)
+    cv.pack(pady=5)
+    cv.create_polygon(160, 10, 310, 250, 10, 250, fill="${triColor}", outline="")
+    cv.create_text(160, 150, text="GREENPEACE", fill="white", font=("${c.font}", 14, "bold"))
+    btn_close = ${tk}.Button(top, text="Закрыть", command=top.destroy, font=("${c.font}", ${c.fontSize}), bg="${th.card}", fg="${th.fg}")
+    cv.create_window(160, 210, window=btn_close)
+
+btn_open = ${tk}.Button(${c.tkRoot}, text="Открыть окно Greenpeace", command=open_greenpeace, font=("${c.font}", 14, "bold"), bg="${th.accent}", fg="${th.accentFg}")
+btn_open.pack(expand=True)
+
+${c.tkRoot}.mainloop()`;
+  },
+  console: function(c) {
+    return `print("Билет 15/25: Задание строго требует GUI (два окна, запуск на весь экран, окно-треугольник)")
+print("  /\\\\")
+print(" /  \\\\")
+print("/ GP \\\\")
+print("------")
+print("GREENPEACE")
+input("Нажмите Enter для выхода...")`;
+  },
+  htmljs: function(c) {
+    const th = c.theme;
+    const triColor = c.triColor;
+    return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${c.title}</title>
+<style>
+body { background-color: ${th.bg}; color: ${th.fg}; font-family: '${c.font}', sans-serif; font-size: ${c.fontSize}pt; margin: 0; padding: 0; width: 100vw; height: 100vh; display: flex; justify-content: center; align-items: center; }
+.btn-open { padding: 16px 28px; font-size: 14pt; font-weight: bold; background: ${th.accent}; color: ${th.accentFg}; border: none; border-radius: ${c.radius}px; cursor: pointer; }
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; }
+.triangle-win { width: 340px; height: 300px; background: ${triColor}; clip-path: polygon(50% 0%, 100% 100%, 0% 100%); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 30px; box-sizing: border-box; }
+.gp-title { color: white; font-size: 16pt; font-weight: bold; margin-bottom: 12px; }
+.btn-close { background: white; color: #064e3b; border: none; border-radius: 4px; padding: 8px 16px; font-weight: bold; cursor: pointer; }
+</style>
+</head>
+<body>
+<button class="btn-open" onclick="document.getElementById('modal').style.display='flex'">Открыть окно Greenpeace</button>
+<div class="overlay" id="modal">
+  <div class="triangle-win">
+    <div class="gp-title">GREENPEACE</div>
+    <button class="btn-close" onclick="document.getElementById('modal').style.display='none'">Закрыть</button>
+  </div>
+</div>
+</body>
+</html>`;
+  }
+};
+
+// Ticket 16
+gens[16] = {
+  pyside: function(c) {
+    const css = pysideCss(c);
+    return `import sys
+from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton
+
+class ${c.cls}(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("MainWin")
+        self.setWindowTitle("${c.title}")
+        self.resize(${c.wWidth + 40}, ${c.wHeight})
+        self.setStyleSheet('''${css}''')
+        ${c.lay} = QVBoxLayout(self)
+
+        ${c.lay}.addWidget(QLabel("Введите номер операции: 1.Сложение 2.Вычитание 3.Умножение", self))
+        row_op = QHBoxLayout()
+        row_op.addWidget(QLabel("Номер операции:", self))
+        self.in_op = QLineEdit(self)
+        row_op.addWidget(self.in_op)
+        ${c.lay}.addLayout(row_op)
+
+        row_a = QHBoxLayout()
+        row_a.addWidget(QLabel("Число 1:", self))
+        self.${c.varInX} = QLineEdit(self)
+        row_a.addWidget(self.${c.varInX})
+        ${c.lay}.addLayout(row_a)
+
+        row_b = QHBoxLayout()
+        row_b.addWidget(QLabel("Число 2:", self))
+        self.${c.varInY} = QLineEdit(self)
+        row_b.addWidget(self.${c.varInY})
+        ${c.lay}.addLayout(row_b)
+
+        self.${c.varBtn} = QPushButton("Выполнить", self)
+        ${c.lay}.addWidget(self.${c.varBtn})
+
+        self.lbl_op = QLabel("Операция: ", self)
+        self.${c.varLblRes} = QLabel("Результат: ", self)
+        ${c.lay}.addWidget(self.lbl_op)
+        ${c.lay}.addWidget(self.${c.varLblRes})
+
+        self.${c.varBtn}.clicked.connect(self.execute_op)
+
+    def execute_op(self):
+        op = self.in_op.text().strip()
+        try:
+            a = float(self.${c.varInX}.text().replace(",", "."))
+            b = float(self.${c.varInY}.text().replace(",", "."))
+            if op == "1":
+                self.lbl_op.setText("Операция: Сложение")
+                self.${c.varLblRes}.setText(f"Результат: {a + b}")
+            elif op == "2":
+                self.lbl_op.setText("Операция: Вычитание")
+                self.${c.varLblRes}.setText(f"Результат: {a - b}")
+            elif op == "3":
+                self.lbl_op.setText("Операция: Умножение")
+                self.${c.varLblRes}.setText(f"Результат: {a * b}")
+            else:
+                self.lbl_op.setText("Операция: Операция неопределена")
+                self.${c.varLblRes}.setText("Результат: ")
+        except ValueError:
+            self.lbl_op.setText("Операция: Ошибка ввода чисел")
+            self.${c.varLblRes}.setText("Результат: ")
+
+if __name__ == "__main__":
+    ${c.app} = QApplication(sys.argv)
+    ${c.win} = ${c.cls}()
+    ${c.win}.show()
+    sys.exit(${c.app}.exec())`;
+  },
+  tkinter: function(c) {
+    const tk = c.tkAlias;
+    const th = c.theme;
+    return `${importTkStr(tk)}
+
+${c.tkRoot} = ${tk}.Tk()
+${c.tkRoot}.title("${c.title}")
+${c.tkRoot}.geometry("${c.wWidth + 40}x${c.wHeight}")
+${c.tkRoot}.configure(bg="${th.bg}")
+
+${tk}.Label(${c.tkRoot}, text="Введите номер операции:\\n1.Сложение 2.Вычитание 3.Умножение", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).pack(pady=4)
+
+f_in = ${tk}.Frame(${c.tkRoot}, bg="${th.bg}")
+f_in.pack(fill="x", padx=10, pady=2)
+
+${tk}.Label(f_in, text="Номер операции:", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).grid(row=0, column=0, sticky="w")
+in_op = ${tk}.Entry(f_in, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+in_op.grid(row=0, column=1, padx=5, pady=2, sticky="ew")
+
+${tk}.Label(f_in, text="Число 1:", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).grid(row=1, column=0, sticky="w")
+in_a = ${tk}.Entry(f_in, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+in_a.grid(row=1, column=1, padx=5, pady=2, sticky="ew")
+
+${tk}.Label(f_in, text="Число 2:", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).grid(row=2, column=0, sticky="w")
+in_b = ${tk}.Entry(f_in, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+in_b.grid(row=2, column=1, padx=5, pady=2, sticky="ew")
+
+lbl_op = ${tk}.Label(${c.tkRoot}, text="Операция: ", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize}))
+lbl_res = ${tk}.Label(${c.tkRoot}, text="Результат: ", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize}))
+
+def execute_op():
+    op = in_op.get().strip()
+    try:
+        a = float(in_a.get().replace(",", "."))
+        b = float(in_b.get().replace(",", "."))
+        if op == "1":
+            lbl_op.config(text="Операция: Сложение")
+            lbl_res.config(text=f"Результат: {a + b}")
+        elif op == "2":
+            lbl_op.config(text="Операция: Вычитание")
+            lbl_res.config(text=f"Результат: {a - b}")
+        elif op == "3":
+            lbl_op.config(text="Операция: Умножение")
+            lbl_res.config(text=f"Результат: {a * b}")
+        else:
+            lbl_op.config(text="Операция: Операция неопределена")
+            lbl_res.config(text="Результат: ")
+    except ValueError:
+        lbl_op.config(text="Операция: Ошибка ввода")
+        lbl_res.config(text="Результат: ")
+
+btn = ${tk}.Button(${c.tkRoot}, text="Выполнить", command=execute_op, font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+btn.pack(pady=6)
+lbl_op.pack(pady=2)
+lbl_res.pack(pady=2)
+
+f_in.columnconfigure(1, weight=1)
+${c.tkRoot}.mainloop()`;
+  },
+  console: function(c) {
+    return `print("Введите номер операции: 1.Сложение 2.Вычитание 3.Умножение")
+op = input("Номер операции: ").strip()
+try:
+    a = float(input("Число 1: ").replace(",", "."))
+    b = float(input("Число 2: ").replace(",", "."))
+    if op == "1":
+        print("Операция: Сложение")
+        print(f"Результат: {a + b}")
+    elif op == "2":
+        print("Операция: Вычитание")
+        print(f"Результат: {a - b}")
+    elif op == "3":
+        print("Операция: Умножение")
+        print(f"Результат: {a * b}")
+    else:
+        print("Операция неопределена")
+except ValueError:
+    print("Ошибка ввода чисел")`;
+  },
+  htmljs: function(c) {
+    const th = c.theme;
+    return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${c.title}</title>
+<style>
+body { background-color: ${th.bg}; color: ${th.fg}; font-family: '${c.font}', sans-serif; font-size: ${c.fontSize}pt; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; box-sizing: border-box; }
+.card { background: ${th.card}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; padding: 20px; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 8px; }
+.info { font-size: ${c.fontSize}pt; opacity: 0.9; margin-bottom: 4px; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+input { flex: 1; padding: 6px; font-size: ${c.fontSize}pt; background: ${th.inputBg}; color: ${th.inputFg}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; }
+button { padding: 8px; font-size: ${c.fontSize}pt; font-weight: bold; background: ${th.accent}; color: ${th.accentFg}; border: none; border-radius: ${c.radius}px; cursor: pointer; margin-top: 4px; }
+.res { font-weight: bold; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="info">Введите номер операции:<br>1.Сложение 2.Вычитание 3.Умножение</div>
+  <div class="row"><span>Номер:</span><input type="text" id="op"></div>
+  <div class="row"><span>Число 1:</span><input type="text" id="a"></div>
+  <div class="row"><span>Число 2:</span><input type="text" id="b"></div>
+  <button onclick="calc()">Выполнить</button>
+  <div class="res" id="lbl_op">Операция: </div>
+  <div class="res" id="lbl_res">Результат: </div>
+</div>
+<script>
+function calc() {
+  const op = document.getElementById('op').value.trim();
+  const a = parseFloat(document.getElementById('a').value.replace(',', '.'));
+  const b = parseFloat(document.getElementById('b').value.replace(',', '.'));
+  if (isNaN(a) || isNaN(b)) {
+    document.getElementById('lbl_op').innerText = 'Операция: Ошибка ввода';
+    document.getElementById('lbl_res').innerText = 'Результат: ';
+    return;
+  }
+  if (op === '1') {
+    document.getElementById('lbl_op').innerText = 'Операция: Сложение';
+    document.getElementById('lbl_res').innerText = 'Результат: ' + (a + b);
+  } else if (op === '2') {
+    document.getElementById('lbl_op').innerText = 'Операция: Вычитание';
+    document.getElementById('lbl_res').innerText = 'Результат: ' + (a - b);
+  } else if (op === '3') {
+    document.getElementById('lbl_op').innerText = 'Операция: Умножение';
+    document.getElementById('lbl_res').innerText = 'Результат: ' + (a * b);
+  } else {
+    document.getElementById('lbl_op').innerText = 'Операция: Операция неопределена';
+    document.getElementById('lbl_res').innerText = 'Результат: ';
+  }
+}
+<\/script>
+</body>
+</html>`;
+  }
+};
+
+// Ticket 17
+gens[17] = {
+  pyside: function(c) {
+    const css = pysideCss(c);
+    return `import sys
+from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QRadioButton, QButtonGroup
+from PySide6.QtCore import QRegularExpression
+from PySide6.QtGui import QRegularExpressionValidator
+
+class ${c.cls}(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("MainWin")
+        self.setWindowTitle("${c.title}")
+        self.resize(${c.wWidth + 40}, ${c.wHeight + 40})
+        self.setStyleSheet('''${css}''')
+        ${c.lay} = QVBoxLayout(self)
+
+        val = QRegularExpressionValidator(QRegularExpression("^[1-9][0-9]*$"), self)
+
+        row_u = QHBoxLayout()
+        row_u.addWidget(QLabel("Курс доллара (целое > 0):", self))
+        self.in_usd = QLineEdit("90", self)
+        self.in_usd.setValidator(val)
+        row_u.addWidget(self.in_usd)
+        ${c.lay}.addLayout(row_u)
+
+        row_e = QHBoxLayout()
+        row_e.addWidget(QLabel("Курс евро (целое > 0):", self))
+        self.in_eur = QLineEdit("98", self)
+        self.in_eur.setValidator(val)
+        row_e.addWidget(self.in_eur)
+        ${c.lay}.addLayout(row_e)
+
+        row_r = QHBoxLayout()
+        row_r.addWidget(QLabel("Сумма в рублях:", self))
+        self.in_rub = QLineEdit("10000", self)
+        row_r.addWidget(self.in_rub)
+        ${c.lay}.addLayout(row_r)
+
+        row_rad = QHBoxLayout()
+        self.rb_usd = QRadioButton("Доллары", self)
+        self.rb_eur = QRadioButton("Евро", self)
+        self.rb_usd.setChecked(True)
+        self.bg = QButtonGroup(self)
+        self.bg.addButton(self.rb_usd)
+        self.bg.addButton(self.rb_eur)
+        row_rad.addWidget(self.rb_usd)
+        row_rad.addWidget(self.rb_eur)
+        ${c.lay}.addLayout(row_rad)
+
+        self.btn = QPushButton("Рассчитать", self)
+        ${c.lay}.addWidget(self.btn)
+
+        self.lbl_res = QLabel("Результат конвертации: ", self)
+        ${c.lay}.addWidget(self.lbl_res)
+
+        self.btn.clicked.connect(self.convert_curr)
+
+    def convert_curr(self):
+        try:
+            usd_str = self.in_usd.text().strip()
+            eur_str = self.in_eur.text().strip()
+            if not usd_str or not eur_str:
+                self.lbl_res.setText("Ошибка: введите целые курсы валют")
+                return
+            usd = int(usd_str)
+            eur = int(eur_str)
+            rub = float(self.in_rub.text().replace(",", "."))
+            if rub < 0:
+                self.lbl_res.setText("Ошибка: сумма должна быть >= 0")
+                return
+            if self.rb_usd.isChecked():
+                res = rub / usd
+                self.lbl_res.setText(${fmtVal(c, "res", 2, "Результат: ", " USD")})
+            else:
+                res = rub / eur
+                self.lbl_res.setText(${fmtVal(c, "res", 2, "Результат: ", " EUR")})
+        except ValueError:
+            self.lbl_res.setText("Ошибка ввода данных")
+
+if __name__ == "__main__":
+    ${c.app} = QApplication(sys.argv)
+    ${c.win} = ${c.cls}()
+    ${c.win}.show()
+    sys.exit(${c.app}.exec())`;
+  },
+  tkinter: function(c) {
+    const tk = c.tkAlias;
+    const th = c.theme;
+    return `${importTkStr(tk)}
+
+${c.tkRoot} = ${tk}.Tk()
+${c.tkRoot}.title("${c.title}")
+${c.tkRoot}.geometry("${c.wWidth + 40}x${c.wHeight + 40}")
+${c.tkRoot}.configure(bg="${th.bg}")
+
+def validate_pos_int(val):
+    if val == "":
+        return True
+    return val.isdigit() and int(val) > 0
+
+vcmd = (${c.tkRoot}.register(validate_pos_int), "%P")
+
+f_in = ${tk}.Frame(${c.tkRoot}, bg="${th.bg}")
+f_in.pack(fill="x", padx=10, pady=5)
+
+${tk}.Label(f_in, text="Курс доллара (целое > 0):", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).grid(row=0, column=0, sticky="w")
+in_usd = ${tk}.Entry(f_in, validate="key", validatecommand=vcmd, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+in_usd.grid(row=0, column=1, padx=5, pady=2, sticky="ew")
+in_usd.insert(0, "90")
+
+${tk}.Label(f_in, text="Курс евро (целое > 0):", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).grid(row=1, column=0, sticky="w")
+in_eur = ${tk}.Entry(f_in, validate="key", validatecommand=vcmd, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+in_eur.grid(row=1, column=1, padx=5, pady=2, sticky="ew")
+in_eur.insert(0, "98")
+
+${tk}.Label(f_in, text="Сумма в рублях:", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).grid(row=2, column=0, sticky="w")
+in_rub = ${tk}.Entry(f_in, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+in_rub.grid(row=2, column=1, padx=5, pady=2, sticky="ew")
+in_rub.insert(0, "10000")
+
+curr_var = ${tk}.StringVar(value="usd")
+f_rad = ${tk}.Frame(${c.tkRoot}, bg="${th.bg}")
+f_rad.pack(fill="x", padx=10, pady=4)
+r1 = ${tk}.Radiobutton(f_rad, text="Доллары", variable=curr_var, value="usd", bg="${th.bg}", fg="${th.fg}", selectcolor="${th.card}")
+r2 = ${tk}.Radiobutton(f_rad, text="Евро", variable=curr_var, value="eur", bg="${th.bg}", fg="${th.fg}", selectcolor="${th.card}")
+r1.pack(side="left", padx=10)
+r2.pack(side="left", padx=10)
+
+lbl_res = ${tk}.Label(${c.tkRoot}, text="Результат: ", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize}))
+
+def calc():
+    try:
+        u_str = in_usd.get().strip()
+        e_str = in_eur.get().strip()
+        if not u_str or not e_str:
+            lbl_res.config(text="Ошибка: пустой курс")
+            return
+        usd = int(u_str)
+        eur = int(e_str)
+        rub = float(in_rub.get().replace(",", "."))
+        if curr_var.get() == "usd":
+            res = rub / usd
+            lbl_res.config(text=${fmtVal(c, "res", 2, "Результат: ", " USD")})
+        else:
+            res = rub / eur
+            lbl_res.config(text=${fmtVal(c, "res", 2, "Результат: ", " EUR")})
+    except ValueError:
+        lbl_res.config(text="Ошибка ввода")
+
+btn = ${tk}.Button(${c.tkRoot}, text="Рассчитать", command=calc, font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+btn.pack(pady=6)
+lbl_res.pack(pady=4)
+
+f_in.columnconfigure(1, weight=1)
+${c.tkRoot}.mainloop()`;
+  },
+  console: function(c) {
+    return `def read_pos_int(prompt, default_val=None):
+    while True:
+        s = input(prompt).strip()
+        if not s and default_val is not None:
+            return default_val
+        if s.isdigit() and int(s) > 0:
+            return int(s)
+        print("Ошибка: требуется целое положительное число!")
+
+usd = read_pos_int("Курс доллара (целое > 0) [90]: ", 90)
+eur = read_pos_int("Курс евро (целое > 0) [98]: ", 98)
+try:
+    rub = float(input("Сумма в рублях: ").replace(",", "."))
+    print("1. Доллары")
+    print("2. Евро")
+    choice = input("Выберите валюту (1/2): ").strip()
+    if choice == "1":
+        res = rub / usd
+        print(${fmtVal(c, "res", 2, "Результат: ", " USD")})
+    elif choice == "2":
+        res = rub / eur
+        print(${fmtVal(c, "res", 2, "Результат: ", " EUR")})
+    else:
+        print("Неверный выбор валюты")
+except ValueError:
+    print("Ошибка ввода суммы")`;
+  },
+  htmljs: function(c) {
+    const th = c.theme;
+    return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${c.title}</title>
+<style>
+body { background-color: ${th.bg}; color: ${th.fg}; font-family: '${c.font}', sans-serif; font-size: ${c.fontSize}pt; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; box-sizing: border-box; }
+.card { background: ${th.card}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; padding: 20px; width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 8px; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+input[type="text"] { flex: 1; padding: 6px; font-size: ${c.fontSize}pt; background: ${th.inputBg}; color: ${th.inputFg}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; }
+.rad-row { display: flex; gap: 16px; margin: 4px 0; }
+button { padding: 8px; font-size: ${c.fontSize}pt; font-weight: bold; background: ${th.accent}; color: ${th.accentFg}; border: none; border-radius: ${c.radius}px; cursor: pointer; }
+.res { font-weight: bold; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="row"><span>Курс доллара:</span><input type="text" id="usd" value="90" oninput="sanitizeInt(this)"></div>
+  <div class="row"><span>Курс евро:</span><input type="text" id="eur" value="98" oninput="sanitizeInt(this)"></div>
+  <div class="row"><span>Сумма в рублях:</span><input type="text" id="rub" value="10000"></div>
+  <div class="rad-row">
+    <label><input type="radio" name="curr" value="usd" checked> Доллары</label>
+    <label><input type="radio" name="curr" value="eur"> Евро</label>
+  </div>
+  <button onclick="calc()">Рассчитать</button>
+  <div class="res" id="out">Результат: </div>
+</div>
+<script>
+function sanitizeInt(el) {
+  el.value = el.value.replace(/[^0-9]/g, '').replace(/^0+/, '');
+}
+function calc() {
+  const usd = parseInt(document.getElementById('usd').value, 10);
+  const eur = parseInt(document.getElementById('eur').value, 10);
+  const rub = parseFloat(document.getElementById('rub').value.replace(',', '.'));
+  if (!usd || !eur || isNaN(rub)) {
+    document.getElementById('out').innerText = 'Ошибка ввода данных';
+    return;
+  }
+  const isUsd = document.querySelector('input[name="curr"]:checked').value === 'usd';
+  if (isUsd) {
+    document.getElementById('out').innerText = 'Результат: ' + (rub / usd).toFixed(2) + ' USD';
+  } else {
+    document.getElementById('out').innerText = 'Результат: ' + (rub / eur).toFixed(2) + ' EUR';
+  }
+}
+<\/script>
+</body>
+</html>`;
+  }
+};
+
+// Ticket 18
+gens[18] = {
+  pyside: function(c) {
+    const css = pysideCss(c);
+    return `import sys
+from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton
+
+class ${c.cls}(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("MainWin")
+        self.setWindowTitle("${c.title}")
+        self.resize(${c.wWidth + 40}, ${c.wHeight})
+        self.setStyleSheet('''${css}''')
+        ${c.lay} = QVBoxLayout(self)
+
+        row_s = QHBoxLayout()
+        row_s.addWidget(QLabel("Сумма вклада С (руб):", self))
+        self.in_s = QLineEdit("100000", self)
+        row_s.addWidget(self.in_s)
+        ${c.lay}.addLayout(row_s)
+
+        row_sr = QHBoxLayout()
+        row_sr.addWidget(QLabel("Срок СР (дней):", self))
+        self.in_sr = QLineEdit("180", self)
+        row_sr.addWidget(self.in_sr)
+        ${c.lay}.addLayout(row_sr)
+
+        row_st = QHBoxLayout()
+        row_st.addWidget(QLabel("Ставка СТ (% годовых):", self))
+        self.in_st = QLineEdit("16", self)
+        row_st.addWidget(self.in_st)
+        ${c.lay}.addLayout(row_st)
+
+        self.btn = QPushButton("Рассчитать доход", self)
+        ${c.lay}.addWidget(self.btn)
+
+        self.lbl_inc = QLabel("Доход Д: ", self)
+        self.lbl_tot = QLabel("Итоговая сумма: ", self)
+        ${c.lay}.addWidget(self.lbl_inc)
+        ${c.lay}.addWidget(self.lbl_tot)
+
+        self.btn.clicked.connect(self.calc_income)
+
+    def calc_income(self):
+        try:
+            s = float(self.in_s.text().replace(",", "."))
+            sr = float(self.in_sr.text().replace(",", "."))
+            st = float(self.in_st.text().replace(",", "."))
+            if s <= 0 or sr <= 0 or st < 0:
+                self.lbl_inc.setText("Ошибка: параметры должны быть > 0")
+                self.lbl_tot.setText("")
+                return
+            d = s * (sr / 360.0) * (st / 100.0)
+            tot = s + d
+            self.lbl_inc.setText(${fmtVal(c, "d", 2, "Доход Д = ", " руб.")})
+            self.lbl_tot.setText(${fmtVal(c, "tot", 2, "Итоговая сумма = ", " руб.")})
+        except ValueError:
+            self.lbl_inc.setText("Ошибка ввода параметров")
+            self.lbl_tot.setText("")
+
+if __name__ == "__main__":
+    ${c.app} = QApplication(sys.argv)
+    ${c.win} = ${c.cls}()
+    ${c.win}.show()
+    sys.exit(${c.app}.exec())`;
+  },
+  tkinter: function(c) {
+    const tk = c.tkAlias;
+    const th = c.theme;
+    return `${importTkStr(tk)}
+
+${c.tkRoot} = ${tk}.Tk()
+${c.tkRoot}.title("${c.title}")
+${c.tkRoot}.geometry("${c.wWidth + 40}x${c.wHeight}")
+${c.tkRoot}.configure(bg="${th.bg}")
+
+f_in = ${tk}.Frame(${c.tkRoot}, bg="${th.bg}")
+f_in.pack(fill="x", padx=10, pady=5)
+
+${tk}.Label(f_in, text="Сумма С (руб):", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).grid(row=0, column=0, sticky="w")
+in_s = ${tk}.Entry(f_in, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+in_s.grid(row=0, column=1, padx=5, pady=2, sticky="ew")
+in_s.insert(0, "100000")
+
+${tk}.Label(f_in, text="Срок СР (дней):", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).grid(row=1, column=0, sticky="w")
+in_sr = ${tk}.Entry(f_in, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+in_sr.grid(row=1, column=1, padx=5, pady=2, sticky="ew")
+in_sr.insert(0, "180")
+
+${tk}.Label(f_in, text="Ставка СТ (%):", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).grid(row=2, column=0, sticky="w")
+in_st = ${tk}.Entry(f_in, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+in_st.grid(row=2, column=1, padx=5, pady=2, sticky="ew")
+in_st.insert(0, "16")
+
+lbl_inc = ${tk}.Label(${c.tkRoot}, text="Доход Д: ", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize}))
+lbl_tot = ${tk}.Label(${c.tkRoot}, text="Итоговая сумма: ", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize}))
+
+def calc():
+    try:
+        s = float(in_s.get().replace(",", "."))
+        sr = float(in_sr.get().replace(",", "."))
+        st = float(in_st.get().replace(",", "."))
+        if s <= 0 or sr <= 0 or st < 0:
+            lbl_inc.config(text="Ошибка: параметры > 0")
+            lbl_tot.config(text="")
+            return
+        d = s * (sr / 360.0) * (st / 100.0)
+        tot = s + d
+        lbl_inc.config(text=${fmtVal(c, "d", 2, "Доход Д = ", " руб.")})
+        lbl_tot.config(text=${fmtVal(c, "tot", 2, "Итого = ", " руб.")})
+    except ValueError:
+        lbl_inc.config(text="Ошибка ввода")
+        lbl_tot.config(text="")
+
+btn = ${tk}.Button(${c.tkRoot}, text="Рассчитать доход", command=calc, font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+btn.pack(pady=6)
+lbl_inc.pack(pady=2)
+lbl_tot.pack(pady=2)
+
+f_in.columnconfigure(1, weight=1)
+${c.tkRoot}.mainloop()`;
+  },
+  console: function(c) {
+    return `try:
+    s = float(input("Сумма вклада С (руб): ").replace(",", "."))
+    sr = float(input("Срок вклада СР (дней): ").replace(",", "."))
+    st = float(input("Процентная ставка СТ (%): ").replace(",", "."))
+    if s <= 0 or sr <= 0 or st < 0:
+        print("Ошибка: параметры должны быть положительными")
+    else:
+        d = s * (sr / 360.0) * (st / 100.0)
+        tot = s + d
+        print(${fmtVal(c, "d", 2, "Доход по вкладу Д: ", " руб.")})
+        print(${fmtVal(c, "tot", 2, "Итоговая сумма (С + Д): ", " руб.")})
+except ValueError:
+    print("Ошибка ввода параметров")`;
+  },
+  htmljs: function(c) {
+    const th = c.theme;
+    return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${c.title}</title>
+<style>
+body { background-color: ${th.bg}; color: ${th.fg}; font-family: '${c.font}', sans-serif; font-size: ${c.fontSize}pt; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; box-sizing: border-box; }
+.card { background: ${th.card}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; padding: 20px; width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 8px; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+input { flex: 1; padding: 6px; font-size: ${c.fontSize}pt; background: ${th.inputBg}; color: ${th.inputFg}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; }
+button { padding: 8px; font-size: ${c.fontSize}pt; font-weight: bold; background: ${th.accent}; color: ${th.accentFg}; border: none; border-radius: ${c.radius}px; cursor: pointer; margin-top: 4px; }
+.res { font-weight: bold; margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="row"><span>Сумма С (руб):</span><input type="text" id="s" value="100000"></div>
+  <div class="row"><span>Срок СР (дней):</span><input type="text" id="sr" value="180"></div>
+  <div class="row"><span>Ставка СТ (%):</span><input type="text" id="st" value="16"></div>
+  <button onclick="calc()">Рассчитать доход</button>
+  <div class="res" id="inc">Доход Д: </div>
+  <div class="res" id="tot">Итоговая сумма: </div>
+</div>
+<script>
+function calc() {
+  const s = parseFloat(document.getElementById('s').value.replace(',', '.'));
+  const sr = parseFloat(document.getElementById('sr').value.replace(',', '.'));
+  const st = parseFloat(document.getElementById('st').value.replace(',', '.'));
+  if (isNaN(s) || isNaN(sr) || isNaN(st) || s <= 0 || sr <= 0 || st < 0) {
+    document.getElementById('inc').innerText = 'Ошибка ввода параметров';
+    document.getElementById('tot').innerText = '';
+    return;
+  }
+  const d = s * (sr / 360) * (st / 100);
+  document.getElementById('inc').innerText = 'Доход Д: ' + d.toFixed(2) + ' руб.';
+  document.getElementById('tot').innerText = 'Итоговая сумма: ' + (s + d).toFixed(2) + ' руб.';
+}
+<\/script>
+</body>
+</html>`;
+  }
+};
+
+// Ticket 19
+gens[19] = {
+  pyside: function(c) {
+    const css = pysideCss(c);
+    const th = c.theme;
+    return `import sys
+from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QPushButton, QLineEdit, QFrame, QLabel, QScrollArea
+from PySide6.QtCore import QEvent
+
+class ${c.cls}(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("MainWin")
+        self.setWindowTitle("${c.title}")
+        self.resize(${c.wWidth + 40}, ${c.wHeight + 80})
+        self.setStyleSheet('''${css}''')
+        ${c.lay} = QVBoxLayout(self)
+
+        ${c.lay}.addWidget(QLabel("Панель (клик добавляет кнопки):", self))
+        self.panel = QFrame(self)
+        self.panel.setObjectName("Panel")
+        self.panel.setStyleSheet("background-color: ${th.accent}; border-radius: ${c.radius}px;")
+        self.panel.setFixedHeight(120)
+        p_scroll = QScrollArea(self.panel)
+        p_scroll.setWidgetResizable(True)
+        p_scroll.setStyleSheet("background: transparent; border: none;")
+        self.p_cont = QWidget()
+        self.p_lay = QVBoxLayout(self.p_cont)
+        p_scroll.setWidget(self.p_cont)
+        p_box = QVBoxLayout(self.panel)
+        p_box.setContentsMargins(4, 4, 4, 4)
+        p_box.addWidget(p_scroll)
+        ${c.lay}.addWidget(self.panel)
+
+        ${c.lay}.addWidget(QLabel("Окно (клик вне панели добавляет поля):", self))
+        self.w_scroll = QScrollArea(self)
+        self.w_scroll.setWidgetResizable(True)
+        self.w_cont = QWidget()
+        self.content_lay = QVBoxLayout(self.w_cont)
+        self.w_scroll.setWidget(self.w_cont)
+        ${c.lay}.addWidget(self.w_scroll)
+
+        self.btn_cnt = 0
+        self.edt_cnt = 0
+
+        self.installEventFilter(self)
+        self.panel.installEventFilter(self)
+        self.p_cont.installEventFilter(self)
+        p_scroll.viewport().installEventFilter(self)
+        self.w_scroll.installEventFilter(self)
+        self.w_cont.installEventFilter(self)
+        self.w_scroll.viewport().installEventFilter(self)
+
+    def eventFilter(self, obj, event):
+        if event.type() == QEvent.Type.MouseButtonPress:
+            if obj in (self.panel, self.p_cont) or obj.parent() == self.panel:
+                self.add_btn_to_panel()
+                return True
+            elif obj in (self, self.w_scroll, self.w_cont) or obj.parent() == self.w_scroll:
+                self.add_edt_to_window()
+                return True
+        return super().eventFilter(obj, event)
+
+    def add_btn_to_panel(self):
+        self.btn_cnt += 1
+        b = QPushButton(f"Кнопка {self.btn_cnt}", self.p_cont)
+        b.setStyleSheet("background-color: ${th.card}; color: ${th.fg}; padding: 4px; border-radius: 4px;")
+        self.p_lay.addWidget(b)
+        b.show()
+
+    def add_edt_to_window(self):
+        self.edt_cnt += 1
+        e = QLineEdit(f"Поле ввода {self.edt_cnt}", self.w_cont)
+        self.content_lay.addWidget(e)
+        e.show()
+
+if __name__ == "__main__":
+    ${c.app} = QApplication(sys.argv)
+    ${c.win} = ${c.cls}()
+    ${c.win}.show()
+    sys.exit(${c.app}.exec())`;
+  },
+  tkinter: function(c) {
+    const tk = c.tkAlias;
+    const th = c.theme;
+    return `${importTkStr(tk)}
+
+${c.tkRoot} = ${tk}.Tk()
+${c.tkRoot}.title("${c.title}")
+${c.tkRoot}.geometry("${c.wWidth + 40}x${c.wHeight + 80}")
+${c.tkRoot}.configure(bg="${th.bg}")
+
+btn_cnt = 0
+edt_cnt = 0
+
+${tk}.Label(${c.tkRoot}, text="Панель (клик добавляет кнопки):", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).pack(pady=2)
+
+panel = ${tk}.Frame(${c.tkRoot}, bg="${th.accent}", height=120)
+panel.pack(fill="x", padx=10, pady=5)
+panel.pack_propagate(False)
+
+${tk}.Label(${c.tkRoot}, text="Окно (клик вне панели добавляет поля):", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).pack(pady=2)
+
+def on_panel_click(event):
+    global btn_cnt
+    btn_cnt += 1
+    b = ${tk}.Button(panel, text=f"Кнопка {btn_cnt}", font=("${c.font}", ${c.fontSize}), bg="${th.card}", fg="${th.fg}")
+    b.pack(pady=2)
+
+def on_root_click(event):
+    global edt_cnt
+    if event.widget == ${c.tkRoot}:
+        edt_cnt += 1
+        e = ${tk}.Entry(${c.tkRoot}, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+        e.insert(0, f"Поле ввода {edt_cnt}")
+        e.pack(pady=2, padx=10, fill="x")
+
+panel.bind("<Button-1>", on_panel_click)
+${c.tkRoot}.bind("<Button-1>", on_root_click)
+
+${c.tkRoot}.mainloop()`;
+  },
+  console: function(c) {
+    return `print("Билет 19: Требует GUI (динамическое добавление виджетов по клику)")
+buttons = []
+entries = []
+while True:
+    print(f"\\nКнопок на панели: {len(buttons)}, Полей в окне: {len(entries)}")
+    print("1. Щелчок по панели (добавить кнопку)")
+    print("2. Щелчок по окну вне панели (добавить поле)")
+    print("3. Выход")
+    ch = input("Выберите: ").strip()
+    if ch == "1":
+        buttons.append(f"Кнопка {len(buttons) + 1}")
+        print(f"Добавлена: {buttons[-1]}")
+    elif ch == "2":
+        entries.append(f"Поле ввода {len(entries) + 1}")
+        print(f"Добавлено: {entries[-1]}")
+    elif ch == "3":
+        break
+    else:
+        print("Неверный выбор")`;
+  },
+  htmljs: function(c) {
+    const th = c.theme;
+    return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${c.title}</title>
+<style>
+body { background-color: ${th.bg}; color: ${th.fg}; font-family: '${c.font}', sans-serif; font-size: ${c.fontSize}pt; margin: 0; padding: 20px; min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; }
+.panel { background: ${th.accent}; border-radius: ${c.radius}px; padding: 10px; min-height: 100px; max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
+.panel-btn { padding: 6px; background: ${th.card}; color: ${th.fg}; border: none; border-radius: 4px; cursor: pointer; }
+.content-box { flex: 1; border: 1px dashed ${th.border}; border-radius: ${c.radius}px; padding: 10px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; cursor: pointer; min-height: 120px; }
+input { padding: 6px; font-size: ${c.fontSize}pt; background: ${th.inputBg}; color: ${th.inputFg}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; }
+</style>
+</head>
+<body>
+<div>Панель (клик добавляет кнопку):</div>
+<div class="panel" id="panel" onclick="addBtn(event)"></div>
+<div>Окно (клик добавляет поле):</div>
+<div class="content-box" id="box" onclick="addInp(event)"></div>
+<script>
+let btnCnt = 0;
+let inpCnt = 0;
+function addBtn(e) {
+  if (e.target !== document.getElementById('panel')) return;
+  btnCnt++;
+  const b = document.createElement('button');
+  b.className = 'panel-btn';
+  b.innerText = 'Кнопка ' + btnCnt;
+  document.getElementById('panel').appendChild(b);
+}
+function addInp(e) {
+  if (e.target !== document.getElementById('box')) return;
+  inpCnt++;
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.value = 'Поле ввода ' + inpCnt;
+  document.getElementById('box').appendChild(inp);
+}
+<\/script>
+</body>
+</html>`;
+  }
+};
+
+// Ticket 20
+gens[20] = {
+  pyside: function(c) {
+    const css = pysideCss(c);
+    return `import sys
+from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QPushButton, QLabel, QLineEdit, QScrollArea
+from PySide6.QtCore import QObject, QEvent
+
+class ${c.cls}(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("MainWin")
+        self.setWindowTitle("${c.title}")
+        self.resize(${c.wWidth + 40}, ${c.wHeight + 60})
+        self.setStyleSheet('''${css}''')
+        ${c.lay} = QVBoxLayout(self)
+
+        scroll = QScrollArea(self)
+        scroll.setWidgetResizable(True)
+        container = QWidget()
+        self.main_lay = QVBoxLayout(container)
+        scroll.setWidget(container)
+        ${c.lay}.addWidget(scroll)
+
+        self.btn = QPushButton("Кнопка-образец", container)
+        self.lbl = QLabel("Поле-вывода (Метка)", container)
+        self.edt = QLineEdit("Поле-ввода", container)
+
+        self.main_lay.addWidget(self.btn)
+        self.main_lay.addWidget(self.lbl)
+        self.main_lay.addWidget(self.edt)
+
+        for w in (self.btn, self.lbl, self.edt):
+            w.installEventFilter(self)
+
+    def eventFilter(self, obj, event):
+        if event.type() == QEvent.Type.MouseButtonPress:
+            if isinstance(obj, QPushButton):
+                new_btn = QPushButton(f"Клон {obj.text()}", self)
+                new_btn.installEventFilter(self)
+                self.main_lay.addWidget(new_btn)
+                new_btn.show()
+            elif isinstance(obj, QLabel):
+                new_lbl = QLabel(f"Клон {obj.text()}", self)
+                new_lbl.installEventFilter(self)
+                self.main_lay.addWidget(new_lbl)
+                new_lbl.show()
+            elif isinstance(obj, QLineEdit):
+                new_edt = QLineEdit(f"Клон {obj.text()}", self)
+                new_edt.installEventFilter(self)
+                self.main_lay.addWidget(new_edt)
+                new_edt.show()
+        return super().eventFilter(obj, event)
+
+if __name__ == "__main__":
+    ${c.app} = QApplication(sys.argv)
+    ${c.win} = ${c.cls}()
+    ${c.win}.show()
+    sys.exit(${c.app}.exec())`;
+  },
+  tkinter: function(c) {
+    const tk = c.tkAlias;
+    const th = c.theme;
+    return `${importTkStr(tk)}
+
+${c.tkRoot} = ${tk}.Tk()
+${c.tkRoot}.title("${c.title}")
+${c.tkRoot}.geometry("${c.wWidth + 40}x${c.wHeight + 60}")
+${c.tkRoot}.configure(bg="${th.bg}")
+
+def bind_clone(w, kind):
+    w.bind("<Button-1>", lambda e: clone(kind))
+
+def clone(kind):
+    if kind == "button":
+        b = ${tk}.Button(${c.tkRoot}, text="Клон Кнопка", font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+        b.pack(pady=2)
+        bind_clone(b, "button")
+    elif kind == "label":
+        l = ${tk}.Label(${c.tkRoot}, text="Клон Метка", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize}))
+        l.pack(pady=2)
+        bind_clone(l, "label")
+    elif kind == "entry":
+        en = ${tk}.Entry(${c.tkRoot}, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+        en.insert(0, "Клон Поле ввода")
+        en.pack(pady=2, padx=10, fill="x")
+        bind_clone(en, "entry")
+
+b0 = ${tk}.Button(${c.tkRoot}, text="Кнопка-образец", font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+l0 = ${tk}.Label(${c.tkRoot}, text="Метка-образец", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize}))
+e0 = ${tk}.Entry(${c.tkRoot}, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+e0.insert(0, "Поле ввода")
+
+b0.pack(pady=4)
+l0.pack(pady=4)
+e0.pack(pady=4, padx=10, fill="x")
+
+bind_clone(b0, "button")
+bind_clone(l0, "label")
+bind_clone(e0, "entry")
+
+${c.tkRoot}.mainloop()`;
+  },
+  console: function(c) {
+    return `print("Билет 20: Требует GUI (динамическое клонирование элементов по клику)")
+counts = {"Кнопка": 1, "Метка": 1, "Поле ввода": 1}
+while True:
+    print(f"\\nЭлементы: Кнопок={counts['Кнопка']}, Меток={counts['Метка']}, Полей={counts['Поле ввода']}")
+    print("1. Щелчок по кнопке (клонировать кнопку)")
+    print("2. Щелчок по метке (клонировать метку)")
+    print("3. Щелчок по полю ввода (клонировать поле)")
+    print("4. Выход")
+    ch = input("Выберите: ").strip()
+    if ch == "1":
+        counts["Кнопка"] += 1
+        print("Создан клон кнопки!")
+    elif ch == "2":
+        counts["Метка"] += 1
+        print("Создан клон метки!")
+    elif ch == "3":
+        counts["Поле ввода"] += 1
+        print("Создан клон поля ввода!")
+    elif ch == "4":
+        break
+    else:
+        print("Неверный выбор")`;
+  },
+  htmljs: function(c) {
+    const th = c.theme;
+    return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${c.title}</title>
+<style>
+body { background-color: ${th.bg}; color: ${th.fg}; font-family: '${c.font}', sans-serif; font-size: ${c.fontSize}pt; margin: 0; padding: 20px; min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; }
+button { padding: 8px 12px; font-size: ${c.fontSize}pt; font-weight: bold; background: ${th.accent}; color: ${th.accentFg}; border: none; border-radius: ${c.radius}px; cursor: pointer; align-self: flex-start; }
+.lbl { padding: 6px; background: ${th.card}; border: 1px dashed ${th.border}; border-radius: ${c.radius}px; cursor: pointer; display: inline-block; }
+input { padding: 6px; font-size: ${c.fontSize}pt; background: ${th.inputBg}; color: ${th.inputFg}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; }
+</style>
+</head>
+<body id="box">
+<button onclick="cloneBtn()">Кнопка-образец</button>
+<div class="lbl" onclick="cloneLbl()">Метка-образец</div>
+<input type="text" value="Поле ввода" onclick="cloneInp()">
+<script>
+function cloneBtn() {
+  const b = document.createElement('button');
+  b.innerText = 'Клон Кнопка';
+  b.onclick = cloneBtn;
+  document.getElementById('box').appendChild(b);
+}
+function cloneLbl() {
+  const l = document.createElement('div');
+  l.className = 'lbl';
+  l.innerText = 'Клон Метка';
+  l.onclick = cloneLbl;
+  document.getElementById('box').appendChild(l);
+}
+function cloneInp() {
+  const i = document.createElement('input');
+  i.type = 'text';
+  i.value = 'Клон Поле ввода';
+  i.onclick = cloneInp;
+  document.getElementById('box').appendChild(i);
+}
+<\/script>
+</body>
+</html>`;
+  }
+};
+
+// Ticket 22
+gens[22] = {
+  pyside: function(c) {
+    const css = pysideCss(c);
+    const m = c.mathAlias;
+    const mImp = importMathStr(m);
+    const inX = c.varInX;
+    const inY = c.varInY;
+    const inZ = c.varInZ;
+    const lblRes = c.varLblRes;
+    const btnRun = c.varBtnRun;
+    return `import sys
+${mImp}
+from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton
+
+class ${c.cls}(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("MainWin")
+        self.setWindowTitle("${c.title}")
+        self.resize(${c.wWidth + 40}, ${c.wHeight})
+        self.setStyleSheet('''${css}''')
+        ${c.lay} = QVBoxLayout(self)
+
+        row_x = QHBoxLayout()
+        row_x.addWidget(QLabel("x:", self))
+        self.${inX} = QLineEdit("1.5", self)
+        row_x.addWidget(self.${inX})
+        ${c.lay}.addLayout(row_x)
+
+        row_y = QHBoxLayout()
+        row_y.addWidget(QLabel("y:", self))
+        self.${inY} = QLineEdit("2.0", self)
+        row_y.addWidget(self.${inY})
+        ${c.lay}.addLayout(row_y)
+
+        row_z = QHBoxLayout()
+        row_z.addWidget(QLabel("z:", self))
+        self.${inZ} = QLineEdit("3.0", self)
+        row_z.addWidget(self.${inZ})
+        ${c.lay}.addLayout(row_z)
+
+        self.${btnRun} = QPushButton("Вычислить", self)
+        ${c.lay}.addWidget(self.${btnRun})
+
+        self.${lblRes} = QLabel("Результат U: ", self)
+        ${c.lay}.addWidget(self.${lblRes})
+
+        self.${btnRun}.clicked.connect(self.calc)
+
+    def calc(self):
+        try:
+            x = float(self.${inX}.text().replace(",", "."))
+            y = float(self.${inY}.text().replace(",", "."))
+            z = float(self.${inZ}.text().replace(",", "."))
+            diff = z - x
+            if abs(diff) < 1e-12:
+                u = y * ${m}.sin(x) + z
+            elif diff < 0:
+                u = y * ${m}.exp(${m}.sin(x)) - z
+            else:
+                u = y * ${m}.sin(${m}.sin(x)) + z
+            self.${lblRes}.setText(${fmtVal(c, "u", 6, "Результат U = ")})
+        except ValueError:
+            self.${lblRes}.setText("Ошибка ввода чисел")
+
+if __name__ == "__main__":
+    ${c.app} = QApplication(sys.argv)
+    ${c.win} = ${c.cls}()
+    ${c.win}.show()
+    sys.exit(${c.app}.exec())`;
+  },
+  tkinter: function(c) {
+    const tk = c.tkAlias;
+    const th = c.theme;
+    const m = c.mathAlias;
+    const mImp = importMathStr(m);
+    const inX = c.varInX;
+    const inY = c.varInY;
+    const inZ = c.varInZ;
+    const lblRes = c.varLblRes;
+    const btnRun = c.varBtnRun;
+    return `${importTkStr(tk)}
+${mImp}
+
+${c.tkRoot} = ${tk}.Tk()
+${c.tkRoot}.title("${c.title}")
+${c.tkRoot}.geometry("${c.wWidth + 40}x${c.wHeight}")
+${c.tkRoot}.configure(bg="${th.bg}")
+
+f_in = ${tk}.Frame(${c.tkRoot}, bg="${th.bg}")
+f_in.pack(fill="x", padx=10, pady=5)
+
+${tk}.Label(f_in, text="x:", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).grid(row=0, column=0)
+${inX} = ${tk}.Entry(f_in, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+${inX}.grid(row=0, column=1, padx=5, pady=2, sticky="ew")
+${inX}.insert(0, "1.5")
+
+${tk}.Label(f_in, text="y:", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).grid(row=1, column=0)
+${inY} = ${tk}.Entry(f_in, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+${inY}.grid(row=1, column=1, padx=5, pady=2, sticky="ew")
+${inY}.insert(0, "2.0")
+
+${tk}.Label(f_in, text="z:", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize})).grid(row=2, column=0)
+${inZ} = ${tk}.Entry(f_in, font=("${c.font}", ${c.fontSize}), bg="${th.inputBg}", fg="${th.inputFg}")
+${inZ}.grid(row=2, column=1, padx=5, pady=2, sticky="ew")
+${inZ}.insert(0, "3.0")
+
+${lblRes} = ${tk}.Label(${c.tkRoot}, text="Результат U: ", bg="${th.bg}", fg="${th.fg}", font=("${c.font}", ${c.fontSize}))
+
+def calc():
+    try:
+        x = float(${inX}.get().replace(",", "."))
+        y = float(${inY}.get().replace(",", "."))
+        z = float(${inZ}.get().replace(",", "."))
+        diff = z - x
+        if abs(diff) < 1e-12:
+            u = y * ${m}.sin(x) + z
+        elif diff < 0:
+            u = y * ${m}.exp(${m}.sin(x)) - z
+        else:
+            u = y * ${m}.sin(${m}.sin(x)) + z
+        ${lblRes}.config(text=${fmtVal(c, "u", 6, "Результат U = ")})
+    except ValueError:
+        ${lblRes}.config(text="Ошибка ввода чисел")
+
+${btnRun} = ${tk}.Button(${c.tkRoot}, text="Вычислить", command=calc, font=("${c.font}", ${c.fontSize}), bg="${th.accent}", fg="${th.accentFg}")
+${btnRun}.pack(pady=6)
+${lblRes}.pack(pady=4)
+
+f_in.columnconfigure(1, weight=1)
+${c.tkRoot}.mainloop()`;
+  },
+  console: function(c) {
+    const m = c.mathAlias;
+    const mImp = importMathStr(m);
+    return `${mImp}
+
+try:
+    x = float(input("x: ").replace(",", "."))
+    y = float(input("y: ").replace(",", "."))
+    z = float(input("z: ").replace(",", "."))
+    diff = z - x
+    if abs(diff) < 1e-12:
+        u = y * ${m}.sin(x) + z
+    elif diff < 0:
+        u = y * ${m}.exp(${m}.sin(x)) - z
+    else:
+        u = y * ${m}.sin(${m}.sin(x)) + z
+    print(${fmtVal(c, "u", 6, "Результат: U = ")})
+except ValueError:
+    print("Ошибка ввода чисел")`;
+  },
+  htmljs: function(c) {
+    const th = c.theme;
+    return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${c.title}</title>
+<style>
+body { background-color: ${th.bg}; color: ${th.fg}; font-family: '${c.font}', sans-serif; font-size: ${c.fontSize}pt; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; box-sizing: border-box; }
+.card { background: ${th.card}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; padding: 20px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 8px; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+input { flex: 1; padding: 6px; font-size: ${c.fontSize}pt; background: ${th.inputBg}; color: ${th.inputFg}; border: 1px solid ${th.border}; border-radius: ${c.radius}px; }
+button { padding: 8px; font-size: ${c.fontSize}pt; font-weight: bold; background: ${th.accent}; color: ${th.accentFg}; border: none; border-radius: ${c.radius}px; cursor: pointer; margin-top: 4px; }
+.res { font-weight: bold; margin-top: 4px; word-break: break-all; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="row"><span>x:</span><input type="text" id="x" value="1.5"></div>
+  <div class="row"><span>y:</span><input type="text" id="y" value="2.0"></div>
+  <div class="row"><span>z:</span><input type="text" id="z" value="3.0"></div>
+  <button onclick="calc()">Вычислить</button>
+  <div class="res" id="out">Результат U: </div>
+</div>
+<script>
+function calc() {
+  const x = parseFloat(document.getElementById('x').value.replace(',', '.'));
+  const y = parseFloat(document.getElementById('y').value.replace(',', '.'));
+  const z = parseFloat(document.getElementById('z').value.replace(',', '.'));
+  if (isNaN(x) || isNaN(y) || isNaN(z)) {
+    document.getElementById('out').innerText = 'Ошибка ввода чисел';
+    return;
+  }
+  const diff = z - x;
+  let u;
+  if (Math.abs(diff) < 1e-12) {
+    u = y * Math.sin(x) + z;
+  } else if (diff < 0) {
+    u = y * Math.exp(Math.sin(x)) - z;
+  } else {
+    u = y * Math.sin(Math.sin(x)) + z;
+  }
+  document.getElementById('out').innerText = 'Результат U = ' + u.toFixed(6);
+}
+<\/script>
+</body>
+</html>`;
+  }
+};
+
+// Aliases for duplicate tickets
+gens[14] = gens[6];
+gens[21] = gens[5];
+gens[23] = gens[2];
+gens[24] = gens[9];
+gens[25] = gens[15];
+
+// UI State
+let currentTab = 'pyside';
+let currentTool = 'pycharm';
+let currentTicket = 1;
+let currentFio = 'Иванов';
+let currentSeed = 42;
+let generatedCodes = { pyside: '', tkinter: '', console: '', htmljs: '' };
+let currentContext = null;
+
+// DOM Elements
+const step1 = document.getElementById('step-1');
+const step2 = document.getElementById('step-2');
+const step3 = document.getElementById('step-3');
+const surnameInput = document.getElementById('surname');
+const ticketInput = document.getElementById('ticket');
+const seedInput = document.getElementById('seed');
+const step2Info = document.getElementById('step2-info');
+const statusBar = document.getElementById('status-bar');
+const codeBox = document.getElementById('code-box');
+const toastEl = document.getElementById('toast');
+const btnTestHtml = document.getElementById('btn-test-html');
+
+// Startup: randomize seed
+seedInput.value = Math.floor(Math.random() * 999) + 1;
+
+// Toast helper
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  setTimeout(() => toastEl.classList.remove('show'), 1500);
+}
+
+// Steppers & random seed
+document.getElementById('btn-ticket-dec').addEventListener('click', () => {
+  let v = parseInt(ticketInput.value, 10) || 1;
+  if (v > 1) ticketInput.value = v - 1;
+});
+document.getElementById('btn-ticket-inc').addEventListener('click', () => {
+  let v = parseInt(ticketInput.value, 10) || 1;
+  if (v < 25) ticketInput.value = v + 1;
+});
+document.getElementById('btn-rnd-seed').addEventListener('click', () => {
+  seedInput.value = Math.floor(Math.random() * 999) + 1;
+});
+
+// Step navigation
+function goToStep2() {
+  currentFio = surnameInput.value.trim() || 'Иванов';
+  let t = parseInt(ticketInput.value, 10) || 1;
+  if (t < 1) t = 1;
+  if (t > 25) t = 25;
+  currentTicket = t;
+  ticketInput.value = t;
+
+  step2Info.textContent = `Билет №${currentTicket} • ${currentFio}`;
+  step1.style.display = 'none';
+  step2.style.display = 'flex';
+  seedInput.focus();
+}
+
+function goToStep1() {
+  step2.style.display = 'none';
+  step1.style.display = 'flex';
+}
+
+function generateAndShowCode() {
+  currentSeed = parseInt(seedInput.value, 10);
+  if (isNaN(currentSeed) || currentSeed <= 0) {
+    currentSeed = Math.floor(Math.random() * 999) + 1;
+    seedInput.value = currentSeed;
+  }
+
+  const ctx = createContext(currentFio, currentTicket, currentSeed);
+  currentContext = ctx;
+
+  const g = gens[currentTicket];
+  if (!g) {
+    showToast('Ошибка генератора для билета ' + currentTicket);
+    return;
+  }
+
+  generatedCodes.pyside = g.pyside(ctx);
+  generatedCodes.tkinter = g.tkinter(ctx);
+  generatedCodes.console = g.console(ctx);
+  generatedCodes.htmljs = g.htmljs(ctx);
+
+  let aliasInfo = '';
+  if (currentTicket === 14) aliasInfo = ' (=№6)';
+  else if (currentTicket === 21) aliasInfo = ' (=№5)';
+  else if (currentTicket === 23) aliasInfo = ' (=№2)';
+  else if (currentTicket === 24) aliasInfo = ' (=№9)';
+  else if (currentTicket === 25) aliasInfo = ' (=№15)';
+
+  const th = ctx.theme;
+  const themeName = th.name || '';
+  const themeType = th.isDark ? 'Тёмная' : 'Светлая';
+
+  statusBar.innerHTML = `Билет №${currentTicket}${aliasInfo} | 🎨 Тема: <strong>${themeType}</strong> (${themeName}) | Класс: <code>${ctx.cls}</code> | Шрифт: ${ctx.font} ${ctx.fontSize}pt`;
+
+  step2.style.display = 'none';
+  step3.style.display = 'flex';
+
+  updateCodeDisplay();
+  updateCheatsheet();
+}
+
+function restartToStep1() {
+  seedInput.value = Math.floor(Math.random() * 999) + 1;
+  step3.style.display = 'none';
+  step1.style.display = 'flex';
+  surnameInput.focus();
+}
+
+document.getElementById('btn-to-step2').addEventListener('click', goToStep2);
+document.getElementById('btn-back-to-step1').addEventListener('click', goToStep1);
+document.getElementById('btn-to-step3').addEventListener('click', generateAndShowCode);
+document.getElementById('btn-restart').addEventListener('click', restartToStep1);
+
+// Enter key support
+surnameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') goToStep2(); });
+ticketInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') goToStep2(); });
+seedInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') generateAndShowCode(); });
+
+// Tab Switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentTab = btn.dataset.tab;
+    updateCodeDisplay();
+    updateCheatsheet();
+  });
+});
+
+function updateCodeDisplay() {
+  codeBox.textContent = generatedCodes[currentTab] || '';
+  codeBox.scrollTop = 0;
+  codeBox.scrollLeft = 0;
+
+  if (currentTab === 'htmljs') {
+    btnTestHtml.style.display = 'inline-flex';
+  } else {
+    btnTestHtml.style.display = 'none';
+  }
+}
+
+// Cheatsheet Tool Switching
+document.querySelectorAll('.tool-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.tool-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    currentTool = pill.dataset.tool;
+    updateCheatsheet();
+  });
+});
+
+function updateCheatsheet() {
+  const line1 = document.getElementById('cheat-line1');
+  const line2 = document.getElementById('cheat-line2');
+  const isHtml = currentTab === 'htmljs';
+  const isPyside = currentTab === 'pyside';
+
+  if (isHtml) {
+    if (currentTool === 'pycharm') {
+      line1.innerHTML = '<span class="cheat-badge">1.</span> Создайте index.html → Вставьте код (Ctrl+V)';
+      line2.innerHTML = '<span class="cheat-badge">2.</span> В правом верхнем углу кликните иконку браузера (Chrome/Edge)';
+    } else if (currentTool === 'vscode') {
+      line1.innerHTML = '<span class="cheat-badge">1.</span> Создайте index.html → Вставьте код (Ctrl+V)';
+      line2.innerHTML = '<span class="cheat-badge">2.</span> Нажмите ПКМ → Open with Live Server (или откройте двойным кликом в проводнике)';
+    } else {
+      line1.innerHTML = '<span class="cheat-badge">1.</span> Сохраните код в файл index.html';
+      line2.innerHTML = '<span class="cheat-badge">2.</span> Команда: <code>start index.html</code> (Windows) или <code>xdg-open index.html</code> (Linux)';
+    }
+  } else {
+    const runHint = isPyside ? ' (при необходимости: pip install PySide6)' : '';
+    if (currentTool === 'pycharm') {
+      line1.innerHTML = '<span class="cheat-badge">1.</span> Создайте main.py в проекте → Вставьте код (Ctrl+V)';
+      line2.innerHTML = `<span class="cheat-badge">2.</span> Нажмите Shift+F10 для запуска${runHint}`;
+    } else if (currentTool === 'vscode') {
+      line1.innerHTML = '<span class="cheat-badge">1.</span> Создайте main.py → Вставьте код (Ctrl+V)';
+      line2.innerHTML = `<span class="cheat-badge">2.</span> Нажмите F5 или Ctrl+F5 для запуска${runHint}`;
+    } else {
+      line1.innerHTML = '<span class="cheat-badge">1.</span> Сохраните код в файл main.py';
+      line2.innerHTML = `<span class="cheat-badge">2.</span> Команда: <code>python main.py</code>${runHint}`;
+    }
+  }
+}
+
+// Copy Button
+document.getElementById('btn-copy').addEventListener('click', () => {
+  const text = codeBox.textContent;
+  if (!text) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('📋 Код скопирован!');
+    }).catch(() => {
+      fallbackCopy(text);
+    });
+  } else {
+    fallbackCopy(text);
+  }
+});
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.top = '-9999px';
+  ta.style.left = '-9999px';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try {
+    document.execCommand('copy');
+    showToast('📋 Код скопирован!');
+  } catch (err) {
+    showToast('Ошибка копирования');
+  }
+  document.body.removeChild(ta);
+}
+
+// Download Button
+document.getElementById('btn-download').addEventListener('click', () => {
+  const text = codeBox.textContent;
+  if (!text) return;
+  const isHtml = currentTab === 'htmljs';
+  const ext = isHtml ? 'html' : 'py';
+  const mime = isHtml ? 'text/html;charset=utf-8' : 'text/x-python;charset=utf-8';
+  const fileName = `bilet_${String(currentTicket).padStart(2, '0')}.${ext}`;
+
+  const blob = new Blob([text], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast(`💾 Сохранён как ${fileName}`);
+});
+
+// ▶ Тест HTML Button
+btnTestHtml.addEventListener('click', () => {
+  const htmlCode = generatedCodes.htmljs;
+  if (!htmlCode) return;
+  const blob = new Blob([htmlCode], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  window.open(url, '_blank');
+});
+</script>
+</body>
+</html>

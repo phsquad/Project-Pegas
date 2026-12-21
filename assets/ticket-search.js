@@ -70,7 +70,7 @@ function ticketCard(x,q,global=false){
  const title=d.official?d.title.replace(/^Билет\s*№\s*\d+\s*[—–-]?\s*/i,''):d.title;
  const snippet=ticketExcerpt(x,q);
  const active=current.sourceCatalogIndex===i||current.title===d.title;
- return '<button class="'+(global?'result-row ticket-result':'domain ticket-result')+(active?' active':'')+'" '+(global?'data-global-domain':'data-index')+'="'+i+'"><span class="ticket-title">'+highlight(title,q)+'</span><span class="ticket-meta">'+E(label)+' · '+E(d.official?'Официальный':d.practice?'Новый учебный · '+d.category:d.category)+(q&&x.reason?' · '+E(x.reason):'')+'</span>'+(snippet?'<small class="ticket-excerpt">'+highlight(snippet,q)+'</small>':'')+'</button>';
+ return '<button class="'+(global?'result-row ticket-result':'domain ticket-result')+(active?' active':'')+'" '+(global?'data-global-domain':'data-index')+'="'+i+'"><span class="ticket-title">'+highlight(title,q)+'</span><span class="ticket-meta">'+E(label)+' · '+E(d.official?'Официальный':d.sourceTemplate?'Расширенный учебный · '+d.category:d.practice?'Новый учебный · '+d.category:d.category)+(q&&x.reason?' · '+E(x.reason):'')+'</span>'+(snippet?'<small class="ticket-excerpt">'+highlight(snippet,q)+'</small>':'')+'</button>';
 }
 const ticketFilter=$('search'),ticketCategory=$('category');
 const ticketTitle=d=>d.title.replace(/^Билет\s*№\s*\d+\s*[—–-]?\s*/i,'');
@@ -89,7 +89,7 @@ ticketFilter.setAttribute('aria-label','Найти билет или шабло�
 ticketFilter.autocomplete='off';
 const ticketInputRow=document.createElement('div');ticketInputRow.className='ticket-input-row';ticketFilter.before(ticketInputRow);ticketInputRow.append(ticketFilter);
 const ticketClear=document.createElement('button');ticketClear.id='ticketClear';ticketClear.type='button';ticketClear.textContent='×';ticketClear.title='Очистить поиск';ticketClear.setAttribute('aria-label','Очистить поиск билетов');ticketInputRow.append(ticketClear);
-const ticketScope=document.createElement('select');ticketScope.id='ticketScope';ticketScope.setAttribute('aria-label','Тип билета');ticketScope.innerHTML='<option value="all">Все варианты ('+catalog.length+')</option><option value="official">Официальные ('+catalog.filter(d=>d.official).length+')</option><option value="template">Учебные шаблоны ('+catalog.filter(d=>!d.official).length+')</option><option value="new">Новые по алфавиту ('+catalog.filter(d=>d.practice).length+')</option>';ticketCategory.before(ticketScope);
+const ticketScope=document.createElement('select');ticketScope.id='ticketScope';ticketScope.setAttribute('aria-label','Тип билета');ticketScope.innerHTML='<option value="all">Все варианты ('+catalog.length+')</option><option value="official">Официальные ('+catalog.filter(d=>d.official).length+')</option><option value="template">Учебные шаблоны ('+catalog.filter(d=>!d.official).length+')</option><option value="new">Новые по алфавиту ('+catalog.filter(d=>d.practice&&!d.sourceTemplate).length+')</option><option value="expanded">Расширенные схемы ('+catalog.filter(d=>d.sourceTemplate).length+')</option>';ticketCategory.before(ticketScope);
 const ticketAdvanced=document.createElement('details');ticketAdvanced.className='ticket-advanced';
 ticketAdvanced.innerHTML='<summary>Фильтры и своя область</summary><div class="ticket-advanced-body"></div>';
 ticketCategory.before(ticketAdvanced);ticketAdvanced.lastElementChild.append(ticketScope,ticketCategory,$('custom'));
@@ -101,7 +101,7 @@ const ticketHint=document.createElement('div');ticketHint.className='ticket-hint
 let ticketPosition=-1;
 list=function(){
  const q=ticketFilter.value.trim(),cat=ticketCategory.value;
- const results=findDomains(q,cat).filter(x=>(ticketScope.value==='all'||(ticketScope.value==='official'?!!x.d.official:ticketScope.value==='new'?!!x.d.practice:!x.d.official))&&(!ticketLetterPicker.value||ticketLetter(x.d)===ticketLetterPicker.value));
+ const results=findDomains(q,cat).filter(x=>(ticketScope.value==='all'||(ticketScope.value==='official'?!!x.d.official:ticketScope.value==='new'?!!x.d.practice&&!x.d.sourceTemplate:ticketScope.value==='expanded'?!!x.d.sourceTemplate:!x.d.official))&&(!ticketLetterPicker.value||ticketLetter(x.d)===ticketLetterPicker.value));
  if(!q)results.sort(alphaOrder);
 
  $('count').textContent=results.length+' из '+catalog.length+' вариантов';ticketPosition=-1;

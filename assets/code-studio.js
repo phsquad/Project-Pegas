@@ -97,7 +97,7 @@ $('studioDownload').onclick=()=>{if(studioRaw){download(activeStudioFile().name,
 $('studioWrap').onclick=()=>{studioLineWrap=!studioLineWrap;ultimateWrite('studio-wrap',studioLineWrap);$('studioCode').classList.toggle('studio-wrap',studioLineWrap);$('studioWrap').setAttribute('aria-pressed',String(studioLineWrap))};
 $('studioSelect').onclick=()=>{const r=document.createRange();r.selectNodeContents($('studioCode'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);studioStatus('Весь код выделен. Нажмите Ctrl+C.')};
 $('studioDb').onclick=()=>{try{download('database.sqlite',sqlite());studioStatus('База готова')}catch(e){studioStatus(e.message)}};
-$('studioZip').onclick=()=>{try{download('sqlite_project_ticket_'+($('ticket').value||'1')+'.zip',pack());studioStatus('Архив готов')}catch(e){studioStatus(e.message)}};
+$('studioZip').onclick=async()=>{try{if(typeof ensureEvidence==='function')await ensureEvidence();download('pegas-project-'+($('ticket').value||'practice')+'.zip',pack());studioStatus('Архив готов')}catch(e){studioStatus(e.message)}};
 studioDialog.addEventListener('cancel',e=>{e.preventDefault();closeStudio()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-open-studio]');if(!b)return;e.stopImmediatePropagation();openStudio(b.dataset.openStudio||undefined)},true);
 $('squareCatalog').onclick=()=>{if(document.body.classList.contains('compact'))$('ultimateCompact').click();document.querySelector('.workspace aside').scrollIntoView({block:'start'});$('search').focus({preventScroll:true})};
