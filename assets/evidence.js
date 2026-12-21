@@ -13,7 +13,7 @@ evidenceDialog.setAttribute('aria-labelledby','evidenceTitle');evidenceDialog.in
 document.body.append(evidenceDialog);
 let evidenceKey='',evidenceData={},evidencePending=null,evidenceActive=null,evidenceDbPromise=null,evidenceMemory=new Map(),evidenceBusy=0,evidenceStored=true;
 function evidenceIsOpen(){return evidenceDialog.open}
-function projectEvidenceKey(){const c=cfg();return JSON.stringify([current.title,current.tables,c.student,c.ticket,c.dataSeed,c.rows,c.dataProfile,c.dataPeriod,c.year,c.appTheme,c.appLayout,c.framework,c.security])}
+function projectEvidenceKey(){const c=cfg();return JSON.stringify([current.title,current.tables,c.student,c.ticket,c.dataSeed,c.rows,c.dataProfile,c.dataPeriod,c.year,c.appTheme,c.appLayout,c.appFeatures,c.framework,c.security])}
 function evidenceDB(){if(!evidenceDbPromise)evidenceDbPromise=new Promise((resolve,reject)=>{try{const r=indexedDB.open('pegas-evidence-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('projects');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Хранилище занято'))}catch(e){reject(e)}});return evidenceDbPromise}
 async function evidenceLoad(key){if(evidenceMemory.has(key))return evidenceMemory.get(key);try{const db=await evidenceDB();const v=await new Promise((ok,fail)=>{const r=db.transaction('projects').objectStore('projects').get(key);r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error)});evidenceStored=true;return v||{}}catch{evidenceStored=false;return {}}}
 async function ensureEvidence(){

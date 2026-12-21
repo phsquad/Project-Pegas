@@ -1,0 +1,21 @@
+/* Configuration, preview and explanatory labels for the optional application tools. */
+function renderFeatureList(id,inputId,domain){
+ const root=$(id),input=$(inputId),defs=featureDefinitions(domain),selected=enabledFeatures(input.value);
+ const key=J([domain?.title,defs,selected]);if(root.dataset.signature===key)return;root.dataset.signature=key;
+ const focus=document.activeElement?.dataset?.feature;
+ root.innerHTML='<header class="feature-heading"><div><strong>Дополнительные возможности</strong><small>Основные операции с таблицами остаются доступны. Включите нужные инструменты.</small></div><span class="feature-count">'+selected.length+' / 6</span></header><div class="feature-actions"><button type="button" data-features="all">Выбрать все</button><button type="button" data-features="none">Снять выбор</button></div><div class="feature-grid">'+defs.map(f=>'<label class="feature-option"><input type="checkbox" data-feature="'+f.id+'" '+(selected.includes(f.id)?'checked':'')+'><span><strong>'+E(f.title)+'</strong><small>'+E(f.detail)+'</small></span></label>').join('')+'</div><p class="feature-note">P.S. В собранной программе кнопка «Назначение функций» пояснит, как пользоваться выбранными инструментами. Они не изменяют данные.</p>';
+ if(focus)root.querySelector('[data-feature="'+focus+'"]')?.focus({preventScroll:true});
+ function update(ids){input.value=featureIds.filter(i=>ids.includes(i)).join(',');if(inputId.startsWith('wiz_'))input.dispatchEvent(new Event('input',{bubbles:true}));else{persist();render();}}
+ root.onchange=e=>{if(e.target.matches('[data-feature]'))update([...root.querySelectorAll('input:checked')].map(e=>e.dataset.feature))};
+ root.onclick=e=>{const b=e.target.closest('[data-features]');if(b)update(b.dataset.features==='all'?featureIds:[])};
+}
+const oldFeaturesPreview=wizardPreview;
+wizardPreview=function(){
+ oldFeaturesPreview();const domain=wizardDomain(),selected=enabledFeatures($('wiz_appFeatures').value),el=$('wizPreview'),tables=domain?.tables||[],t=tables[0],fields=t?['ID',...t.fields.map(f=>f.label)].slice(0,4):['ID','Название','Статус'];
+ renderFeatureList('wizardFeatureList','wiz_appFeatures',domain);
+ const tools=featureDefinitions(domain).filter(f=>selected.includes(f.id));
+ el.innerHTML='<header class="app-preview-header"><div><small>РАБОЧЕЕ ПРОСТРАНСТВО</small><strong>'+E(domain?projectTopic(domain):'Приложение')+'</strong></div><span>'+E($('wiz_framework').value==='qt'?'PyQt6':'Tkinter')+'</span></header><div class="app-preview-metrics"><span><strong>'+tables.length+'</strong> таблиц</span><span><strong>'+E($('wiz_rows').value)+'</strong> демо-записей / таблицу</span><span><strong>'+selected.length+'</strong> доп. функций</span></div><div class="wiz-preview-body"><div class="wiz-preview-nav">'+(tables.slice(0,4).map((obj,i)=>'<span class="'+(i===0?'preview-current':'')+'">'+E(obj.label)+'</span>').join('')||'<span>Таблица</span>')+'</div><div class="app-preview-content"><div class="app-preview-toolbar"><span>Поиск</span><span>Добавить</span><span>Изменить</span><span>Удалить</span><span>Обновить</span></div><div class="app-preview-table-scroll"><table class="app-preview-table"><thead><tr>'+fields.map(f=>'<th>'+E(f)+'</th>').join('')+'</tr></thead><tbody>'+($('wiz_rows').value==='0'?'<tr><td colspan="'+fields.length+'">Нет демо-записей</td></tr>':[1,2].map(n=>'<tr>'+fields.map((f,i)=>'<td>'+E(i===0?String(n):'…')+'</td>').join('')+'</tr>').join(''))+'</tbody></table></div>'+(tools.length?'<div class="app-preview-tools"><small>Дополнительные инструменты</small><div>'+tools.map(f=>'<span>'+E(f.title)+'</span>').join('')+'<span>Назначение функций</span></div></div>':'')+'<div class="app-preview-status">Предпросмотр структуры · '+E(t?.label||'Таблица')+'</div></div></div>';
+};
+const oldFeaturesRender=render;
+render=function(){oldFeaturesRender();renderFeatureList('expertFeatureList','appFeatures',current)};
+wizardPreview();renderFeatureList('expertFeatureList','appFeatures',current);
