@@ -15,7 +15,8 @@ settingsDialog.innerHTML=`
 <label class="settings-check"><input id="uiAutoSquare" type="checkbox">Автоматически открывать панель кода в компактном квадратном окне</label>
 <label>Порог компактного окна<select id="uiSquareLimit"><option value="500">До 500 × 500</option><option value="720">До 720 × 720</option><option value="900">До 900 × 900</option></select></label>
 </div>
-<div class="settings-footer"><button id="resetUiSettings">Сбросить вид</button><button id="uiCheckUpdates">Проверить обновления</button><button id="doneUiSettings" class="primary">Готово</button></div>
+<div class="settings-footer"><button id="resetUiSettings">Сбросить вид</button><button id="uiCheckUpdates">Проверить обновления</button><button id="uiResetCache" type="button" title="Перезагрузить файлы сайта, сохранив проекты и настройки">Сбросить кеш</button><button id="doneUiSettings" class="primary">Готово</button></div>
+<p class="muted" id="uiCacheNote">Сброс кеша обновляет файлы сайта. Проекты, избранное, настройки и сохранённые скриншоты не удаляются.</p>
 <p id="uiUpdateInfo" class="muted" role="status">Версия: <span id="uiRelease"></span></p>`;
 document.body.append(settingsDialog);
 const systemTheme=matchMedia('(prefers-color-scheme: dark)');

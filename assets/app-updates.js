@@ -6,7 +6,7 @@ const snapshotKey='pm11-update-session-v1';
 function updateText(t){$('uiUpdateInfo').textContent='Версия: '+appRelease+' · '+t}
 function showUpdate(t){$('updateBar').hidden=false;$('updateMessage').textContent=t}
 function editorHasDraft(){const el=$('schemaEditor');return !!el&&el.value!==J(current,null,2)}
-function canAutoApply(){return !(typeof evidenceIsOpen==='function'&&evidenceIsOpen())&&!labWorker&&!labBusy&&!editorHasDraft()&&!referenceIsOpen()&&!settingsIsOpen()&&!studioIsOpen()&&!catalogIsOpen()&&!document.hidden&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)&&Date.now()-lastInteraction>15000&&Date.now()>deferredUntil}
+function canAutoApply(){return !cacheResetInProgress&&!(typeof ctDialog!=='undefined'&&ctDialog.open)&&!(typeof evidenceIsOpen==='function'&&evidenceIsOpen())&&!labWorker&&!labBusy&&!editorHasDraft()&&!referenceIsOpen()&&!settingsIsOpen()&&!studioIsOpen()&&!catalogIsOpen()&&!document.hidden&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)&&Date.now()-lastInteraction>15000&&Date.now()>deferredUntil}
 function saveUpdateSession(){
  try{localStorage.setItem('basepraktika-v1',J({current,settings:cfg()}))}catch{return false}
  try{sessionStorage.setItem(snapshotKey,J({tab,selectedData,pyTab,labQuery,helpQuery,helpCategory,helpPage,onlyFavorites,search:$('search').value,category:$('category').value,ticketLetter:$('ticketLetter').value,ticketScope:$('ticketScope').value,scroll:window.scrollY,draft:tab==='editor'?$('schemaEditor')?.value:null,referenceQuery,referenceCategory,referencePage,referenceOnlyFavorites}));return true}catch{return false}
@@ -71,3 +71,45 @@ if('serviceWorker' in navigator&&window.isSecureContext){
  window.addEventListener('focus',()=>checkAppUpdates());
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkAppUpdates()});
 }else updateText('Автообновление доступно на HTTPS или localhost');
+
+/* A scoped refresh re-downloads only site assets, not user data. */
+let cacheResetInProgress=false;
+function refreshWorkerFiles(worker){
+ return new Promise((resolve,reject)=>{
+  const channel=new MessageChannel(),timer=setTimeout(()=>{channel.port1.close();reject(Error('timeout'))},90000);
+  channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();if(e.data?.ok)resolve();else reject(Error(e.data?.reason||'refresh failed'))};
+  try{worker.postMessage({type:'PM11_REFRESH_CACHE'},[channel.port2])}catch(err){clearTimeout(timer);channel.port1.close();reject(err)}
+ });
+}
+async function resetAppCache(){
+ if(cacheResetInProgress||activationRequested)return;
+ if(!navigator.onLine){updateText('Сброс недоступен без интернета. Офлайн-кеш сохранён.');return}
+ if(!releaseRegistration||!navigator.serviceWorker.controller){updateText('Дождитесь готовности офлайн-кеша. Требуется HTTPS или localhost.');return}
+ if(labBusy||typeof evidenceBusy!=='undefined'&&evidenceBusy){updateText('Дождитесь завершения операции перед сбросом.');return}
+ if(!confirm(labWorker?'Обновить файлы сайта? Скачайте изменённую базу из SQL-песочницы перед сбросом: её данные в памяти будут потеряны. Проекты и скриншоты сохранятся.':'Заново скачать файлы сайта и перезагрузить страницу? Проекты, избранное, настройки и сохранённые скриншоты останутся.'))return;
+ if(typeof saveWizard==='function')saveWizard();
+ if(!saveUpdateSession()){updateText('Сброс отменён: браузер не разрешил сохранить рабочее состояние.');return}
+ cacheResetInProgress=true;$('uiResetCache').disabled=true;$('uiCheckUpdates').disabled=true;
+ updateText('Проверяем сервер и обновляем файлы…');
+ try{
+  // If a complete new release is already available, let the existing activation workflow apply it.
+  await releaseRegistration.update();
+  if(releaseRegistration.installing){
+   const w=releaseRegistration.installing;
+   if(!['installed','activated','redundant'].includes(w.state))await new Promise(resolve=>{let timeout=setTimeout(done,45000);function done(){clearTimeout(timeout);w.removeEventListener('statechange',changed);resolve()}function changed(){if(['installed','activated','redundant'].includes(w.state))done()}w.addEventListener('statechange',changed);changed()});
+  }
+  if(releaseRegistration.waiting){
+   pendingRelease=releaseRegistration.waiting;activationRequested=true;
+   showUpdate('Применяем новую версию…');updateText('Новая версия готова к применению');
+   pendingRelease.postMessage({type:'PM11_ACTIVATE'});
+   setTimeout(()=>{if(activationRequested){activationRequested=false;updateText('Закройте другие вкладки и повторите сброс.')}},6000);
+   return;
+  }
+  await refreshWorkerFiles(navigator.serviceWorker.controller);
+  updateText('Кеш обновлён. Перезагрузка…');location.reload();
+ }catch(e){
+  try{sessionStorage.removeItem(snapshotKey)}catch{}
+  updateText('Не удалось обновить кеш. Сохранённая версия остаётся доступна; попробуйте позже.');
+ }finally{cacheResetInProgress=false;$('uiResetCache').disabled=false;$('uiCheckUpdates').disabled=false}
+}
+$('uiResetCache').onclick=resetAppCache;
