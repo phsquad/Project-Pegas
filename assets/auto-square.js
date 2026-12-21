@@ -8,7 +8,7 @@ function getSquareViewport(entered=squareEntered){
  return w<=limit+margin&&h<=limit+margin&&ratio>=(entered?0.60:0.68)&&ratio<=(entered?1.67:1.55);
 }
 function squareIsBlocked(){
- if(settingsIsOpen()||referenceIsOpen()||catalogIsOpen()||labBusy)return true;
+ if((typeof wizardIsOpen==='function'&&wizardIsOpen())||settingsIsOpen()||referenceIsOpen()||catalogIsOpen()||labBusy)return true;
  const focused=document.activeElement;
  if(focused&&focused.matches('input:not([type=button]):not([type=submit]),textarea,select,[contenteditable=true]'))return true;
  return tab==='editor'&&typeof editorHasDraft==='function'&&editorHasDraft();

@@ -69,7 +69,7 @@ function ticketCard(x,q,global=false){
  const {d,i}=x;const label=d.official?'Билет №'+d.official:'Шаблон '+(i+1);
  const title=d.official?d.title.replace(/^Билет\s*№\s*\d+\s*[—–-]?\s*/i,''):d.title;
  const snippet=ticketExcerpt(x,q);
- const active=current.title===d.title;
+ const active=current.sourceCatalogIndex===i||current.title===d.title;
  return '<button class="'+(global?'result-row ticket-result':'domain ticket-result')+(active?' active':'')+'" '+(global?'data-global-domain':'data-index')+'="'+i+'"><span class="ticket-title">'+highlight(title,q)+'</span><span class="ticket-meta">'+E(label)+' · '+E(d.official?'Официальный':d.practice?'Новый учебный · '+d.category:d.category)+(q&&x.reason?' · '+E(x.reason):'')+'</span>'+(snippet?'<small class="ticket-excerpt">'+highlight(snippet,q)+'</small>':'')+'</button>';
 }
 const ticketFilter=$('search'),ticketCategory=$('category');

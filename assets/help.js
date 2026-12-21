@@ -32,7 +32,7 @@ if(d.allHelp!==undefined){openHelp($('globalSearch').value.trim());return true}
 if(d.clearGlobal!==undefined){$('globalSearch').value='';globalResults();return true}
 if(d.helpQuick!==undefined){$('globalSearch').value=d.helpQuick;globalResults();$('globalSearch').focus();return true}
 if(d.helpHome!==undefined){openHelp();return true}
-if(d.globalDomain!==undefined){current=copy(catalog[+d.globalDomain]);if(current.official)$('ticket').value=current.official;editorError='';helpFocus=-1;tab='model';$('globalResults').hidden=true;persist();list();render();scrollToElement('domainTitle');return true}
+if(d.globalDomain!==undefined){current=selectCatalogProject(+d.globalDomain);editorError='';helpFocus=-1;tab='model';$('globalResults').hidden=true;persist();list();render();scrollToElement('domainTitle');return true}
 if(d.helpCat!==undefined){helpCategory=d.helpCat;helpFocus=-1;render();return true}
 if(d.clearHelp!==undefined){helpQuery='';helpCategory='';helpFocus=-1;$('globalSearch').value='';render();return true}
 if(d.helpCopy!==undefined){let s=helpCode(HELP[+d.helpCopy]);if(typeof navigator!=='undefined'&&navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).then(()=>notify('Команда скопирована')).catch(()=>fallback(s));else fallback(s);return true}

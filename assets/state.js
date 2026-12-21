@@ -1,5 +1,8 @@
-const copy=x=>JSON.parse(J(x));let current=copy(catalog[0]),tab='model',editorError='',toastTimer;
-const inputs=['student','group','ticket','college','teacher','year','rows','framework','security','notes'];
+const copy=x=>JSON.parse(J(x));
+function projectTopic(d){return d.title.replace(/^Билет\s*№\s*\d+\s*[—–-]?\s*/i,'').replace(/\s*\(билет\s*№\s*\d+\)\s*$/i,'')}
+function selectCatalogProject(i){const d=copy(catalog[i]);d.sourceCatalogIndex=i;d.sourceTitle=d.title;d.title=projectTopic(d);return d}
+let current=selectCatalogProject(0),tab='model',editorError='',toastTimer;
+const inputs=['student','group','ticket','college','teacher','year','rows','framework','security','notes','dataSeed','dataProfile','dataPeriod','appTheme','appLayout'];
 const cfg=()=>Object.fromEntries(inputs.map(k=>[k,$(k).value]));
 function notify(t){$('notice').textContent=t;$('notice').style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('notice').style.display='none',3500)}
 function persist(){try{localStorage.setItem('basepraktika-v1',J({current,settings:cfg()}))}catch(e){}}
@@ -9,4 +12,4 @@ try{let s=localStorage.getItem('basepraktika-v1');if(s)restore(JSON.parse(s))}ca
 for(const c of [...new Set(catalog.map(x=>x.category))])$('category').add(new Option(c,c));
 function list(){let q=$('search').value.trim(),cat=$('category').value, found=findDomains(q,cat);$('count').textContent=found.length+' из '+catalog.length+' областей';$('domains').innerHTML=found.map(({d,i})=>'<button class="domain '+(current.title===d.title?'active':'')+'" data-index="'+i+'">'+highlight(d.title,q)+'<small>'+E(d.category)+(q?' · '+E(d.tables.map(t=>t.label).join(', ')):'')+'</small></button>').join('')||'<p class="muted">Ничего не найдено</p>'}
 
-$('search').oninput=list;$('category').onchange=list;$('domains').onclick=e=>{let b=e.target.closest('[data-index]');if(!b)return;current=copy(catalog[+b.dataset.index]);if(current.official)$('ticket').value=current.official;editorError='';persist();list();render()};$('custom').onclick=()=>{current=copy({category:'Своя область',title:'Мой проект',tables:catalog[1].tables});tab='editor';persist();list();render()};
+$('search').oninput=list;$('category').onchange=list;$('domains').onclick=e=>{let b=e.target.closest('[data-index]');if(!b)return;current=selectCatalogProject(+b.dataset.index);editorError='';persist();list();render()};$('custom').onclick=()=>{current=copy({category:'Своя область',title:'Мой проект',tables:catalog[1].tables});tab='editor';persist();list();render()};
