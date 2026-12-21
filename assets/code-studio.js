@@ -44,10 +44,10 @@ const studioFiles=[
  {id:'schema',name:'schema.sql',label:'SQLite · схема для Python / CLI',lang:'sql',info:'Для Python/SQLite CLI; содержит транзакцию. Для DBeaver выберите отдельный файл создания таблиц.',read:sql},
  {id:'queries',name:'queries_full.sql',label:'SQL · все запросы проверки',lang:'sql',info:'SELECT, фильтры, сортировки, агрегаты, JOIN, диагностика. Для существующей базы.',read:extendedQueries},
  {id:'crud',name:'crud_demo.sql',label:'SQL · демонстрация CRUD',lang:'sql',info:'Учебные INSERT, SELECT, UPDATE, DELETE с откатом. Запускайте на копии базы целиком.',read:crudPractice},
- {id:'tk',name:'app_tkinter.py',label:'Python · Tkinter',lang:'python',info:'Сохраните .py рядом с database.db или schema.sql. Запуск: python app_tkinter.py.',read:()=>python('tk')},
- {id:'qt',name:'app_pyqt6.py',label:'Python · PyQt6',lang:'python',info:'Сохраните .py рядом с базой. Установите PyQt6 и запустите приложение.',read:()=>python('qt')},
+ {id:'tk',name:'app_tkinter.py',label:'Python · Tkinter',lang:'python',info:'Запустите .py: если база отсутствует, она создастся автоматически. Команда --init-db создаёт базу без GUI.',read:()=>python('tk')},
+ {id:'qt',name:'app_pyqt6.py',label:'Python · PyQt6',lang:'python',info:'Установите PyQt6 в виртуальном окружении. Если базы нет, она создастся автоматически; --init-db работает без PyQt6.',read:()=>python('qt')},
  {id:'deps',name:'requirements.txt',label:'Python · зависимости',lang:'text',info:'Установка из файла: python -m pip install -r requirements.txt',read:()=>'PyQt6\n'},
- {id:'launch',name:'launch.txt',label:'Команды запуска',lang:'text',info:'Выберите одну из двух библиотек GUI. Команды запускайте в терминале папки проекта.',read:()=> '# Tkinter\npython app_tkinter.py\n\n# PyQt6\npython -m pip install PyQt6\npython app_pyqt6.py\n'},
+ {id:'launch',name:'launch.txt',label:'Команды запуска',lang:'text',info:'Выберите одну из двух библиотек GUI. Команды запускайте в терминале папки проекта.',read:()=>guideText()},
  {id:'readme',name:'README.txt',label:'Инструкция проекта',lang:'text',info:'Запуск, DBeaver, схема и проверка приложения.',read:readme},
  {id:'json',name:'project.json',label:'JSON · структура и настройки',lang:'text',info:'Сохраните для переноса настроек между браузерами.',read:()=>J({current,settings:cfg()},null,2)}
 ];

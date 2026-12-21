@@ -24,3 +24,4 @@
 .export-quick{flex-wrap:wrap;margin:7px 0 12px}.export-quick button{flex:1;min-width:0;white-space:normal}
 
 .wiz-fields{align-items:start}.wiz-fields label{align-content:start}
+.mint-guide{margin:8px 0 12px;border:1px solid var(--border,#657b75);border-radius:5px;padding:8px;grid-column:1/-1;min-width:0}.mint-guide summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}.mint-content{font-size:13px;line-height:1.55}.mint-content h4{margin:12px 0 4px}.mint-content pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px;font-size:12px}.mint-content button{white-space:normal}

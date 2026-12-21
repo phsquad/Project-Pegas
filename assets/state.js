@@ -2,8 +2,8 @@ const copy=x=>JSON.parse(J(x));
 function projectTopic(d){return d.title.replace(/^Билет\s*№\s*\d+\s*[—–-]?\s*/i,'').replace(/\s*\(билет\s*№\s*\d+\)\s*$/i,'')}
 function selectCatalogProject(i){const d=copy(catalog[i]);d.sourceCatalogIndex=i;d.sourceTitle=d.title;d.title=projectTopic(d);return d}
 let current=selectCatalogProject(0),tab='model',editorError='',toastTimer;
-const inputs=['student','group','ticket','college','teacher','year','rows','framework','security','notes','dataSeed','dataProfile','dataPeriod','appTheme','appLayout','appFeatures','dbFormat'];
-function databaseExportMode(value=$('dbFormat').value){return ['db','sql','both'].includes(value)?value:'both'}
+const inputs=['student','group','ticket','college','teacher','year','rows','framework','security','notes','dataSeed','dataProfile','dataPeriod','appTheme','appLayout','appFeatures','dbFormat','targetOS'];
+function databaseExportMode(value=$('dbFormat').value){return ['db','sql','both','py'].includes(value)?value:'both'}
 const cfg=()=>Object.fromEntries(inputs.map(k=>[k,$(k).value]));
 function notify(t){$('notice').textContent=t;$('notice').style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('notice').style.display='none',3500)}
 function persist(){try{localStorage.setItem('basepraktika-v1',J({current,settings:cfg()}))}catch(e){}}

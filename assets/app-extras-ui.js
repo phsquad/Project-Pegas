@@ -24,7 +24,7 @@ wizardPreview();renderFeatureList('expertFeatureList','appFeatures',current);
 const exportHints={
  both:'Готовая база database.db и все SQL-скрипты. Можно открыть БД сразу или создать её с нуля.',
  db:'В ZIP будет database.db с таблицами и данными. SQL-файлы не включаются; Python работает с готовой БД.',
- sql:'В ZIP будут SQL-скрипты, без предварительно созданной БД. Python создаст database.db при первом запуске.'
+ sql:'В ZIP будут SQL-скрипты, без предварительно созданной БД. Python создаст database.db из встроенной схемы при первом запуске.'
 };
 function formatInfo(prefix){
  const mode=databaseExportMode($(prefix+'dbFormat').value);
@@ -40,7 +40,7 @@ wizardPreview=function(){
  paletteWizardPreview();paletteChips('wiz_',wizardDomain());formatInfo('wiz_');
  // Wizard IDs use camelCase for the embedded note.
  $('wiz_formatInfo').textContent=exportHints[databaseExportMode($('wiz_dbFormat').value)];
- $('wizPackageInfo').textContent='ZIP: '+({both:'SQLite .db + SQL',db:'SQLite .db без SQL',sql:'SQL без готовой БД'})[databaseExportMode($('wiz_dbFormat').value)]+' · Python, CSV, DOCX и настройки.';
+ $('wizPackageInfo').textContent='ZIP: '+({both:'SQLite .db + SQL',db:'SQLite .db без SQL',sql:'SQL без готовой БД',py:'Только Python'})[databaseExportMode($('wiz_dbFormat').value)]+' · Python, CSV, DOCX и настройки.';
  $('wizSingleDB').disabled=$('wizSingleSQL').disabled=!wizardDomain();
 };
 const paletteExpertRender=render;
@@ -49,3 +49,19 @@ $('dbFormat').addEventListener('change',()=>{persist();render()});
 $('wizSingleDB').onclick=()=>{try{wizardApply();download('database.db',sqlite(),'application/vnd.sqlite3');$('wizStatus').textContent='Готовый SQLite-файл создан.'}catch(e){$('wizStatus').textContent=e.message}};
 $('wizSingleSQL').onclick=()=>{try{wizardApply();download('schema.sql',sql(),'text/plain;charset=utf-8');$('wizStatus').textContent='SQL-файл создан.'}catch(e){$('wizStatus').textContent=e.message}};
 wizardPreview();paletteChips('',current);formatInfo('');
+exportHints.py='В ZIP не будет .db и .sql. Python-приложения содержат встроенную схему и данные, с которыми создадут базу при запуске.';
+function renderMintGuide(prefix){
+ const mode=databaseExportMode($(prefix+'dbFormat').value),os=targetSystem($(prefix+'targetOS').value),framework=$(prefix+'framework').value,g=setupGuide(os,framework,mode);
+ let root=$(prefix+'mintGuide');
+ if(!root){
+  root=document.createElement('details');root.id=prefix+'mintGuide';root.className='mint-guide';
+  $(prefix+'targetOS').closest('label').after(root);
+ }
+ let text=guideText(os,framework,mode),key=J([os,framework,mode]);if(root.dataset.signature===key)return;root.dataset.signature=key;
+ root.innerHTML='<summary>Как запустить и открыть базу — '+E(g.os)+'</summary><div class="mint-content"><p>'+E(g.db)+'</p><h4>Установка и запуск</h4><pre>'+E(g.commands.join('\n'))+'</pre><h4>Создать базу без графического интерфейса</h4><pre>'+E(g.bootstrap)+'</pre><p>Если базы нет или она пуста, Python создаст её. Уже имеющиеся данные не перезаписываются.</p><h4>Открыть .db / .sqlite в DBeaver</h4><p>'+E(g.dbeaverDb)+'</p><h4>Открыть .sql в DBeaver</h4><p>'+E(g.dbeaverSql)+'</p><h4>Установка DBeaver</h4><p>'+E(g.installDbeaver)+'</p><button type="button" class="mint-copy">Копировать инструкцию</button></div>';
+ root.querySelector('.mint-copy').onclick=()=>copyUltimate(text);
+}
+const beforeMintPreview=wizardPreview;wizardPreview=function(){beforeMintPreview();const mode=databaseExportMode($('wiz_dbFormat').value);if(mode==='py')$('wizPackageInfo').textContent='ZIP: Python со встроенной БД · CSV, DOCX и настройки.';renderMintGuide('wiz_')};
+const beforeMintRender=render;render=function(){beforeMintRender();renderMintGuide('')};
+$('targetOS').addEventListener('change',()=>{persist();render()});
+wizardPreview();renderMintGuide('');

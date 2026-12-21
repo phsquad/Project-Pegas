@@ -36,6 +36,7 @@ value=function(f,i,t){
  if(/ip.?адрес|\bip\b/.test(k))return '192.0.2.'+(1+h%254);
  if(/\btime\b|время/.test(k))return String(8+h%11).padStart(2,'0')+':'+String((h>>>8)%60).padStart(2,'0');
  if(/company|организаци|предприятие|работодатель/.test(k))return pick(['ООО','АО','ИП'])+' «'+demoCompany[(h>>>8)%demoCompany.length]+'-'+n+'»';
+ if(f.name==='model'||/модель/.test(k))return pick(demoCompany)+' '+(10+h%90)+'-'+n;
  if(sampleMap[f.name])return pick(sampleMap[f.name]);
  if(/статус|состояние/.test(k))return pick(['Новый','В работе','Завершён','На проверке']);
  if(/образование/.test(k))return pick(sampleMap.education);if(/профессия|должность/.test(k))return pick(sampleMap.profession);

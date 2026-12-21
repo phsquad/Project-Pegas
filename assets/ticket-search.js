@@ -101,7 +101,8 @@ const ticketHint=document.createElement('div');ticketHint.className='ticket-hint
 let ticketPosition=-1;
 list=function(){
  const q=ticketFilter.value.trim(),cat=ticketCategory.value;
- const results=findDomains(q,cat).filter(x=>(ticketScope.value==='all'||(ticketScope.value==='official'?!!x.d.official:ticketScope.value==='new'?!!x.d.practice&&!x.d.sourceTemplate:ticketScope.value==='expanded'?!!x.d.sourceTemplate:!x.d.official))&&(!ticketLetterPicker.value||ticketLetter(x.d)===ticketLetterPicker.value));
+ let results=findDomains(q,cat).filter(x=>(ticketScope.value==='all'||(ticketScope.value==='official'?!!x.d.official:ticketScope.value==='new'?!!x.d.practice&&!x.d.sourceTemplate:ticketScope.value==='expanded'?!!x.d.sourceTemplate:!x.d.official))&&(!ticketLetterPicker.value||ticketLetter(x.d)===ticketLetterPicker.value));
+ if(ticketScope.value==="all"&&!cat&&!ticketNumber(q))results=uniqueTicketResults(results);
  if(!q)results.sort(alphaOrder);
 
  $('count').textContent=results.length+' из '+catalog.length+' вариантов';ticketPosition=-1;
@@ -122,7 +123,7 @@ globalField.placeholder='Номер билета, тема, поле БД или
 globalResults=function(){
  const q=globalField.value.trim(),box=$('globalResults');ticketPosition=-1;
  if(!q){box.hidden=true;box.innerHTML='';return}
- const all=findDomains(q),ds=all.slice(0,5),hs=ticketNumber(q)?[]:findHelp(q).slice(0,3);
+ const all=ticketNumber(q)?findDomains(q):uniqueTicketResults(findDomains(q)),ds=all.slice(0,5),hs=ticketNumber(q)?[]:findHelp(q).slice(0,3);
  box.hidden=false;box.innerHTML='<div class="global-result-head"><span>Результаты поиска</span><button data-clear-global class="quiet">Скрыть ×</button></div>'+(ds.length?'<div class="result-label">Билеты и шаблоны · '+all.length+'</div>'+ds.map(x=>ticketCard(x,q,true)).join('')+'<button id="allTickets" class="ticket-all">Все найденные варианты ('+all.length+')</button>':'')+(hs.length?'<div class="result-label">Справочник</div>'+hs.map(({h,i})=>'<button class="result-row" data-help-open="'+i+'"><span><strong>'+highlight(h.title,q)+'</strong><small>'+E(h.category)+'</small></span></button>').join(''):'')+(!ds.length&&!hs.length?'<p class="muted">Совпадений нет.</p>':'')+(hs.length?'<div class="actions" style="padding:8px"><button data-all-help>Все статьи справочника</button></div>':'');
  const allButton=$('allTickets');if(allButton)allButton.onclick=()=>{ticketCategory.value='';ticketScope.value='all';ticketLetterPicker.value='';ticketFilter.value=q;list();box.hidden=true;openCatalog()};
 };
