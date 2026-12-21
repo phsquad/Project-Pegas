@@ -345,7 +345,7 @@ const ULTIMATE_LESSONS = [
     "title": "Выполнить один запрос или SQL-скрипт",
     "keywords": "DBeaver Выполнить один запрос или SQL-скрипт",
     "steps": [
-      "Откройте SQL Editor для нужного подключения. Для отдельного выражения выделите его и выполните Execute SQL Statement (часто Ctrl+Enter). Для всего schema.sql используйте Execute SQL Script; не запускайте создание повторно в заполненной базе. Проверьте ошибки и автофиксацию."
+      "Откройте SQL Editor для нужного подключения. Для отдельного выражения выделите его и выполните Execute SQL Statement (часто Ctrl+Enter). Для dbeaver_setup.sql или full_sql.sql снимите выделение и выполните Alt+X (SQL Editor → Execute SQL Script). При выключенной автофиксации нажмите Commit после успешного выполнения. Сценарий можно повторить в той же базе: существующие ID сохраняются. При изменении структуры создайте отдельный файл SQLite."
     ],
     "code": "",
     "lang": "",
@@ -398,12 +398,12 @@ const ULTIMATE_LESSONS = [
   {
     "category": "DBeaver",
     "title": "Пропали таблицы или database is locked",
-    "keywords": "DBeaver Пропали таблицы или database is locked",
+    "keywords": "DBeaver Пропали таблицы no such table already exists UNIQUE constraint failed database is locked Alt X F5 красные подчёркивания",
     "steps": [
-      "Проверьте путь: пустой SQLite-файл иногда создаётся из-за опечатки. Refresh обновляет дерево, но не меняет подключение. При блокировке завершите незакрытые транзакции в Python/DBeaver; не удаляйте WAL вручную."
+      "Выполните PRAGMA database_list; — проверьте реальный путь файла. Выполните запрос к sqlite_master: если таблиц нет, запустите dbeaver_setup.sql полностью через Alt+X, а не только INSERT. INSERT с разными ID — разные записи, удалять их не нужно. Если таблицы есть, нажмите правой кнопкой на Tables → Refresh (F5). Красное подчёркивание может быть результатом проверки метаданных редактора, а не ошибкой выполнения. Смотрите фактическое сообщение SQL Error. При блокировке завершите незакрытые транзакции; не удаляйте WAL вручную."
     ],
-    "code": "",
-    "lang": "",
+    "code": "PRAGMA database_list;\nSELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name;\nPRAGMA integrity_check;\nSELECT COUNT(*) AS violations FROM pragma_foreign_key_check;",
+    "lang": "sql",
     "ultimate": true
   },
   {

@@ -20,10 +20,10 @@ function extendedQueries(){
    'SELECT a.*, b.* FROM '+a+' AS a JOIN '+b+' AS b ON a.'+fk+' = b."id";',
    'SELECT b."id", COUNT(a."id") AS "Количество связанных записей" FROM '+b+' AS b LEFT JOIN '+a+' AS a ON a.'+fk+' = b."id" GROUP BY b."id" ORDER BY b."id";');
  }
- out.push('PRAGMA integrity_check;','PRAGMA foreign_key_check;');
+ out.push('PRAGMA integrity_check;','SELECT COUNT(*) AS "Нарушений внешних ключей" FROM pragma_foreign_key_check;');
  return out.join('\n\n')+'\n'
 }
-function fullSQLiteScript(){return sql()+'\n-- Расширенные запросы для проверки\n'+extendedQueries()}
+function fullSQLiteScript(){return dbeaverSetup()+'\n-- Расширенные запросы для проверки\n'+extendedQueries()+'\n'+verifySQLite()}
 function crudPractice(){
  const out=['-- Учебная демонстрация CRUD на КОПИИ базы SQLite.','-- Никакие изменения не сохраняются при успешном выполнении всего скрипта.','-- Если таблица пустая, демонстрация копирования записи ничего не добавит.','-- При ошибке выполните ROLLBACK TO pm11_demo; RELEASE pm11_demo;','PRAGMA foreign_keys = ON;','SAVEPOINT pm11_demo;','CREATE TEMP TABLE "__pm11_demo_id" ("id" INTEGER PRIMARY KEY);'];
  for(const t of current.tables){
@@ -38,8 +38,10 @@ function crudPractice(){
  return out.join('\n\n')+'\n'
 }
 const studioFiles=[
- {id:'full',name:'full_sql.sql',label:'SQL целиком · создание + проверка',lang:'sql',info:'Для новой пустой SQLite. В DBeaver вставьте весь скрипт и выполните Alt+X.',read:fullSQLiteScript},
- {id:'schema',name:'schema.sql',label:'SQL · таблицы и данные',lang:'sql',info:'Только создание схемы и заполнение. Выполнять на пустой базе.',read:sql},
+ {id:'full',name:'full_sql.sql',label:'DBeaver · SQL целиком',lang:'sql',info:'SQLite: вставьте весь файл, снимите выделение, Alt+X или SQL Editor → Execute SQL Script. Затем Refresh / F5. Можно повторять без дублей.',read:fullSQLiteScript},
+ {id:'setup',name:'dbeaver_setup.sql',label:'DBeaver · создать все таблицы',lang:'sql',info:'Отдельная база SQLite, Auto-commit, Alt+X. После выполнения обновите Tables (F5).',read:dbeaverSetup},
+ {id:'verify',name:'verify.sql',label:'DBeaver · проверить таблицы',lang:'sql',info:'Показывает путь файла, имена таблиц, нарушения связей и количество строк. Последний запрос можно выполнить Ctrl+Enter.',read:verifySQLite},
+ {id:'schema',name:'schema.sql',label:'SQLite · схема для Python / CLI',lang:'sql',info:'Для Python/SQLite CLI; содержит транзакцию. Для DBeaver выберите отдельный файл создания таблиц.',read:sql},
  {id:'queries',name:'queries_full.sql',label:'SQL · все запросы проверки',lang:'sql',info:'SELECT, фильтры, сортировки, агрегаты, JOIN, диагностика. Для существующей базы.',read:extendedQueries},
  {id:'crud',name:'crud_demo.sql',label:'SQL · демонстрация CRUD',lang:'sql',info:'Учебные INSERT, SELECT, UPDATE, DELETE с откатом. Запускайте на копии базы целиком.',read:crudPractice},
  {id:'tk',name:'app_tkinter.py',label:'Python · Tkinter',lang:'python',info:'Сохраните .py рядом с database.sqlite или schema.sql. Запуск: python app_tkinter.py.',read:()=>python('tk')},
@@ -66,7 +68,7 @@ function activeStudioFile(){return studioFiles.find(f=>f.id===studioSelected)||s
 function renderStudio(){
  const f=activeStudioFile();studioSelected=f.id;$('studioFile').value=f.id;
  $('studioProject').textContent=current.title+' · '+f.name;
- $('studioInfo').textContent=f.info;$('studioShortInfo').textContent=({full:'Пустая БД · DBeaver: Alt+X',schema:'Только пустая БД',queries:'Готовая БД · Alt+X',crud:'На копии БД · откат',tk:'Файл рядом с БД',qt:'PyQt6 · файл рядом с БД'})[f.id]||f.name;$('studioShortInfo').title=f.info;
+ $('studioInfo').textContent=f.info;$('studioShortInfo').textContent=({full:'Alt+X · Refresh / F5',setup:'Alt+X · Refresh / F5',verify:'Проверка · Ctrl+Enter',schema:'Python / SQLite CLI',queries:'Готовая БД · Alt+X',crud:'На копии БД · откат',tk:'Файл рядом с БД',qt:'PyQt6 · файл рядом с БД'})[f.id]||f.name;$('studioShortInfo').title=f.info;
  try{studioRaw=f.read();$('studioCopy').disabled=false;$('studioDownload').disabled=false;studioStatus('Готово')}catch(e){studioRaw='';$('studioCopy').disabled=true;$('studioDownload').disabled=true;studioStatus('Не удалось создать файл: '+e.message)}
  const pre=$('studioCode');pre.textContent=studioRaw;pre.dataset.language=f.lang;pre.dataset.ultimateEnhanced='1';highlightCode(pre);pre.scrollTop=0;pre.scrollLeft=0; if(typeof refreshStudioFind==='function')refreshStudioFind();
  $('studioCount').textContent=studioRaw.split('\n').length+' строк · '+new TextEncoder().encode(studioRaw).length+' байт';
