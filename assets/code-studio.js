@@ -51,12 +51,13 @@ const studioFiles=[
 ];
 const studioDialog=document.createElement('dialog');studioDialog.id='codeStudio';studioDialog.setAttribute('aria-labelledby','studioTitle');
 studioDialog.innerHTML=`
-<header class="studio-head"><div class="studio-title-block"><h1 id="studioTitle">Код проекта</h1><p id="studioProject"></p></div><div class="studio-head-actions"><button type="button" id="studioSettings">Настройки</button><button type="button" id="studioClose" aria-label="Закрыть панель кода">← Назад</button></div></header>
+<header class="studio-head"><div class="studio-title-block"><h1 id="studioTitle">Код проекта</h1><p id="studioProject"></p></div><div class="studio-head-actions"><button type="button" id="studioCatalog">Каталог</button><button type="button" id="studioSettings" aria-label="Настройки интерфейса">Настройки</button><button type="button" id="studioClose" aria-label="Закрыть панель кода">← Назад</button></div></header>
 <div class="studio-controls"><label class="studio-file-select"><span>Файл</span><select id="studioFile" aria-label="Выберите исходный файл">${studioFiles.map(f=>'<option value="'+f.id+'">'+E(f.label)+'</option>').join('')}</select></label>
-<div class="studio-copy-actions"><button class="primary" id="studioCopy">Копировать целиком</button><button id="studioDownload">Скачать файл</button><button id="studioWrap" aria-pressed="false">Перенос</button></div>
+<div class="studio-copy-actions"><button class="primary" id="studioCopy">Копировать целиком</button><button id="studioDownload">Скачать файл</button><button id="studioWrap" aria-pressed="false">Перенос</button><button id="studioFind" aria-expanded="false">Найти</button></div>
 <div class="studio-meta"><span id="studioInfo"></span><span id="studioShortInfo"></span><span id="studioCount"></span></div></div>
+<div id="studioFindBar" class="studio-find-bar" hidden><input id="studioFindInput" type="search" placeholder="Поиск в коде" aria-label="Поиск в коде"><span id="studioFindCount" role="status">0 / 0</span><button id="studioFindPrev" aria-label="Предыдущее совпадение">↑</button><button id="studioFindNext" aria-label="Следующее совпадение">↓</button><button id="studioFindClose" aria-label="Закрыть поиск">✕</button></div>
 <div class="studio-preview"><pre id="studioCode" class="code studio-code" tabindex="0" aria-label="Просмотр исходного кода"></pre></div>
-<footer class="studio-footer"><span id="studioStatus" role="status">Готово</span><div class="studio-extra"><button id="studioSelect" aria-label="Выделить весь код">Выделить</button><button id="studioDb">SQLite ↓</button><button id="studioZip">ZIP ↓</button></div></footer>`;
+<footer class="studio-footer"><span id="studioStatus" role="status">Готово</span><div class="studio-extra"><button id="studioSelect" aria-label="Выделить весь код">Выделить</button><button id="studioFragment" aria-label="Копировать выделенный фрагмент">Фрагмент</button><button id="studioDb">SQLite ↓</button><button id="studioZip">ZIP ↓</button></div></footer>`;
 document.body.append(studioDialog);
 let studioOpenMode='manual';
 let studioSelected=ultimateRead('studio-file','full'),studioRaw='',studioPreviousFocus=null,studioScroll=0,studioOverflow='',studioLineWrap=ultimateRead('studio-wrap',true);
@@ -67,7 +68,7 @@ function renderStudio(){
  $('studioProject').textContent=current.title+' · '+f.name;
  $('studioInfo').textContent=f.info;$('studioShortInfo').textContent=({full:'Пустая БД · DBeaver: Alt+X',schema:'Только пустая БД',queries:'Готовая БД · Alt+X',crud:'На копии БД · откат',tk:'Файл рядом с БД',qt:'PyQt6 · файл рядом с БД'})[f.id]||f.name;$('studioShortInfo').title=f.info;
  try{studioRaw=f.read();$('studioCopy').disabled=false;$('studioDownload').disabled=false;studioStatus('Готово')}catch(e){studioRaw='';$('studioCopy').disabled=true;$('studioDownload').disabled=true;studioStatus('Не удалось создать файл: '+e.message)}
- const pre=$('studioCode');pre.textContent=studioRaw;pre.dataset.language=f.lang;pre.dataset.ultimateEnhanced='1';highlightCode(pre);pre.scrollTop=0;pre.scrollLeft=0;
+ const pre=$('studioCode');pre.textContent=studioRaw;pre.dataset.language=f.lang;pre.dataset.ultimateEnhanced='1';highlightCode(pre);pre.scrollTop=0;pre.scrollLeft=0; if(typeof refreshStudioFind==='function')refreshStudioFind();
  $('studioCount').textContent=studioRaw.split('\n').length+' строк · '+new TextEncoder().encode(studioRaw).length+' байт';
  pre.classList.toggle('studio-wrap',studioLineWrap);$('studioWrap').setAttribute('aria-pressed',String(studioLineWrap));
 }
@@ -85,7 +86,7 @@ function closeStudio(reason='manual'){
 }
 async function studioCopy(){
  if(!studioRaw)return;
- try{await navigator.clipboard.writeText(studioRaw);studioStatus('Скопирован весь файл: '+activeStudioFile().name);return}catch{}
+ try{await navigator.clipboard.writeText(studioRaw);studioStatus('Скопирован весь файл: '+activeStudioFile().name);if(typeof flashStudioCopy==='function')flashStudioCopy();return}catch{}
  const t=document.createElement('textarea');t.value=studioRaw;t.style.cssText='position:fixed;left:8px;top:8px;width:1px;height:1px;opacity:0';studioDialog.append(t);t.select();try{studioStatus(document.execCommand('copy')?'Скопирован весь файл: '+activeStudioFile().name:'Копирование недоступно. Используйте «Выделить весь код».')}catch{studioStatus('Копирование недоступно. Используйте «Выделить весь код».')}finally{t.remove()}
 }
 $('studioFile').onchange=e=>{studioSelected=e.target.value;ultimateWrite('studio-file',studioSelected);renderStudio()};

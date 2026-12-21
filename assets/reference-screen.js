@@ -12,7 +12,7 @@ refScreen.innerHTML=`
 <div class="reference-layout">
  <nav class="reference-navigation" aria-label="Разделы учебного справочника">
   <div class="reference-nav-heading">Разделы</div>
-  <div class="reference-category-list" id="referenceCategoryList"></div>
+  <select id="referenceCategoryPicker" aria-label="Категория справочника"></select><div class="reference-category-list" id="referenceCategoryList"></div>
  </nav>
  <section class="reference-main" aria-label="Учебные материалы">
   <div class="reference-controls">
@@ -29,6 +29,7 @@ function referenceIsOpen(){return refScreen.open}
 function referenceStatus(msg){const el=$('referenceStatus');if(el)el.textContent=msg}
 function referenceRender(){
  const categories=[['','Все темы'],...referenceCategories.map(c=>[c,c])];
+ $('referenceCategoryPicker').innerHTML=categories.map(([c,n])=>'<option value="'+E(c)+'" '+(c===referenceCategory?'selected':'')+'>'+E(n)+'</option>').join('');
  $('referenceCategoryList').innerHTML=categories.map(([c,n])=>`<button type="button" class="reference-category" data-reference-category="${E(c)}" aria-pressed="${c===referenceCategory}"><span>${E(n)}</span><small>${referenceEntries.filter(({h})=>!c||h.category===c).length}</small></button>`).join('');
  $('referenceFavorites').setAttribute('aria-pressed',String(referenceOnlyFavorites));
  $('referenceFavorites').textContent=referenceOnlyFavorites?'★ Избранное':'☆ Избранное';
@@ -63,6 +64,7 @@ function toggleReferenceScreen(){referenceIsOpen()?closeReferenceScreen():openRe
 $('openReference').onclick=openReferenceScreen;
 $('referenceBack').onclick=closeReferenceScreen;
 refScreen.addEventListener('cancel',e=>{e.preventDefault();closeReferenceScreen()});
+$('referenceCategoryPicker').onchange=e=>{referenceCategory=e.target.value;referencePage=0;referenceRender()};
 $('referenceSearch').oninput=e=>{referenceQuery=e.target.value;referencePage=0;referenceRender()};
 $('referenceClear').onclick=()=>{referenceQuery='';referenceCategory='';referenceOnlyFavorites=false;referencePage=0;$('referenceSearch').value='';referenceRender();$('referenceSearch').focus()};
 $('referenceFavorites').onclick=()=>{referenceOnlyFavorites=!referenceOnlyFavorites;referencePage=0;referenceRender()};

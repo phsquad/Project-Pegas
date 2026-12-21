@@ -8,7 +8,7 @@ function getSquareViewport(entered=squareEntered){
  return w<=limit+margin&&h<=limit+margin&&ratio>=(entered?0.60:0.68)&&ratio<=(entered?1.67:1.55);
 }
 function squareIsBlocked(){
- if(settingsIsOpen()||referenceIsOpen()||labBusy)return true;
+ if(settingsIsOpen()||referenceIsOpen()||catalogIsOpen()||labBusy)return true;
  const focused=document.activeElement;
  if(focused&&focused.matches('input:not([type=button]):not([type=submit]),textarea,select,[contenteditable=true]'))return true;
  return tab==='editor'&&typeof editorHasDraft==='function'&&editorHasDraft();
@@ -44,7 +44,7 @@ window.addEventListener('resize',()=>scheduleSquare(),{passive:true});
 document.addEventListener('visibilitychange',()=>scheduleSquare());
 document.addEventListener('focusout',()=>scheduleSquare(220));
 document.addEventListener('pm11-layout-changed',()=>scheduleSquare());
-for(const d of [settingsDialog,refScreen])d.addEventListener('close',()=>scheduleSquare());
+for(const d of [settingsDialog,refScreen,catalogDialog])d.addEventListener('close',()=>scheduleSquare());
 document.addEventListener('pm11-studio-closed',e=>{
  // Respect manual dismissal for the current compact window, until it is enlarged.
  if(e.detail.reason==='manual'&&getSquareViewport())squareDismissed=true;
