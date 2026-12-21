@@ -1,0 +1,52 @@
+const layoutDefaults={theme:'system',font:100,code:100,density:'comfortable',sidebar:290,wrap:false,columns:'auto',formOpen:true};
+let layoutPrefs={...layoutDefaults,...ultimateRead('layout-v1',{})};
+const settingsDialog=document.createElement('dialog');settingsDialog.id='uiSettings';settingsDialog.setAttribute('aria-labelledby','uiSettingsTitle');
+settingsDialog.innerHTML=`
+<div class="settings-head"><h2 id="uiSettingsTitle">Настройки интерфейса</h2><button id="closeUiSettings" aria-label="Закрыть настройки">✕</button></div>
+<div class="settings-fields">
+<label>Цветовая тема<select id="uiTheme"><option value="system">Как в системе</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></label>
+<label>Размер текста <output id="uiFontValue"></output><input id="uiFont" type="range" min="85" max="130" step="5"></label>
+<label>Размер кода <output id="uiCodeValue"></output><input id="uiCode" type="range" min="85" max="150" step="5"></label>
+<label>Плотность<select id="uiDensity"><option value="comfortable">Обычная</option><option value="compact">Плотная</option></select></label>
+<label>Ширина каталога <output id="uiSidebarValue"></output><input id="uiSidebar" type="range" min="180" max="420" step="10"></label>
+<label>Карточки справочника<select id="uiColumns"><option value="auto">Автоматически</option><option value="single">Одна колонка</option></select></label>
+<label class="settings-check"><input id="uiWrap" type="checkbox">Переносить длинные строки кода</label>
+</div>
+<div class="settings-footer"><button id="resetUiSettings">Сбросить вид</button><button id="uiCheckUpdates">Проверить обновления</button><button id="doneUiSettings" class="primary">Готово</button></div>
+<p id="uiUpdateInfo" class="muted" role="status">Версия: <span id="uiRelease"></span></p>`;
+document.body.append(settingsDialog);
+const systemTheme=matchMedia('(prefers-color-scheme: dark)');
+function applyLayout(){
+ const root=document.documentElement;
+ const dark=layoutPrefs.theme==='dark'||(layoutPrefs.theme==='system'&&systemTheme.matches);
+ root.dataset.theme=dark?'dark':'light';
+ root.dataset.density=layoutPrefs.density;
+ root.dataset.referenceColumns=layoutPrefs.columns;
+ root.dataset.wrapCode=String(layoutPrefs.wrap);
+ root.style.setProperty('--ui-scale',layoutPrefs.font/100);
+ root.style.setProperty('--code-scale',layoutPrefs.code/100);
+ root.style.setProperty('--catalog-width',layoutPrefs.sidebar+'px');
+ $('projectFormBody').hidden=!layoutPrefs.formOpen;
+ $('toggleProjectForm').textContent=layoutPrefs.formOpen?'Свернуть':'Развернуть';
+ $('toggleProjectForm').setAttribute('aria-expanded',String(layoutPrefs.formOpen));
+}
+function syncLayoutFields(){
+ for(const [id,key] of [['uiTheme','theme'],['uiFont','font'],['uiCode','code'],['uiDensity','density'],['uiSidebar','sidebar'],['uiColumns','columns']])$(id).value=layoutPrefs[key];
+ $('uiWrap').checked=layoutPrefs.wrap;
+ $('uiFontValue').textContent=layoutPrefs.font+'%';$('uiCodeValue').textContent=layoutPrefs.code+'%';$('uiSidebarValue').textContent=layoutPrefs.sidebar+' px';
+}
+function saveLayout(){ultimateWrite('layout-v1',layoutPrefs);applyLayout();syncLayoutFields()}
+for(const [id,key] of [['uiTheme','theme'],['uiFont','font'],['uiCode','code'],['uiDensity','density'],['uiSidebar','sidebar'],['uiColumns','columns'],['uiWrap','wrap']]){
+ const el=$(id);el.addEventListener('input',()=>{layoutPrefs[key]=el.type==='checkbox'?el.checked:el.type==='range'?Number(el.value):el.value;saveLayout()})
+}
+systemTheme.addEventListener('change',applyLayout);
+function settingsIsOpen(){return settingsDialog.open}
+function openSettings(){if(settingsDialog.open)return;syncLayoutFields();settingsDialog.showModal()}
+function closeSettings(){if(settingsDialog.open)settingsDialog.close()}
+$('uiSettingsButton').onclick=openSettings;$('referenceSettings').onclick=openSettings;
+$('closeUiSettings').onclick=closeSettings;$('doneUiSettings').onclick=closeSettings;
+settingsDialog.addEventListener('cancel',e=>{e.preventDefault();closeSettings()});
+$('resetUiSettings').onclick=()=>{layoutPrefs={...layoutDefaults};saveLayout()};
+$('toggleProjectForm').onclick=()=>{layoutPrefs.formOpen=!layoutPrefs.formOpen;saveLayout()};
+$('uiCheckUpdates').onclick=()=>{if(typeof checkAppUpdates==='function')checkAppUpdates(true)};
+applyLayout();syncLayoutFields();
