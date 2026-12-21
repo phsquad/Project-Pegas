@@ -16,7 +16,7 @@ const extraTicketAliases=[
 ];
 const ticketCommon=new Set('билет билета номер вариант варианта предметная область предметной области база базы данных данные содержать сведения следующих объектах необходимо разработать создать автоматизировать деятельность предприятия фио дата наименование название таблица таблицы'.split(' '));
 const ticketIndex=catalog.map((d,i)=>{
- const specific=(d.assignment||'').split(/предметная область\s*:/i).pop();
+ const specific=(d.assignment||'').split(/предметная область\s*:/i).pop().split(d.practice?'\n\nСвяжите':'\u0000')[0];
  const aliases=[synonyms[d.title]||'',...extraTicketAliases.filter(([r])=>r.test(norm(d.title))).map(x=>x[1])].join(' ');
  const labels=d.tables.flatMap(t=>[t.label,...t.fields.map(f=>f.label)]);
  return {d,i, title:norm(d.title.replace(/^Билет\s*№\s*\d+\s*[—–-]?\s*/i,'')), alias:norm(aliases), fields:norm(d.tables.flatMap(t=>[t.label,t.name,...t.fields.flatMap(f=>[f.label,f.name])]).join(' ')), specific:norm(specific), labels, specificRaw:specific};
@@ -70,15 +70,26 @@ function ticketCard(x,q,global=false){
  const title=d.official?d.title.replace(/^Билет\s*№\s*\d+\s*[—–-]?\s*/i,''):d.title;
  const snippet=ticketExcerpt(x,q);
  const active=current.title===d.title;
- return '<button class="'+(global?'result-row ticket-result':'domain ticket-result')+(active?' active':'')+'" '+(global?'data-global-domain':'data-index')+'="'+i+'"><span class="ticket-title">'+highlight(title,q)+'</span><span class="ticket-meta">'+E(label)+' · '+E(d.official?'Официальный':d.category)+(q&&x.reason?' · '+E(x.reason):'')+'</span>'+(snippet?'<small class="ticket-excerpt">'+highlight(snippet,q)+'</small>':'')+'</button>';
+ return '<button class="'+(global?'result-row ticket-result':'domain ticket-result')+(active?' active':'')+'" '+(global?'data-global-domain':'data-index')+'="'+i+'"><span class="ticket-title">'+highlight(title,q)+'</span><span class="ticket-meta">'+E(label)+' · '+E(d.official?'Официальный':d.practice?'Новый учебный · '+d.category:d.category)+(q&&x.reason?' · '+E(x.reason):'')+'</span>'+(snippet?'<small class="ticket-excerpt">'+highlight(snippet,q)+'</small>':'')+'</button>';
 }
 const ticketFilter=$('search'),ticketCategory=$('category');
+const ticketTitle=d=>d.title.replace(/^Билет\s*№\s*\d+\s*[—–-]?\s*/i,'');
+const ticketLetter=d=>ticketTitle(d).trim().charAt(0).toUpperCase();
+const alphaOrder=(a,b)=>ticketTitle(a.d).localeCompare(ticketTitle(b.d),'ru',{sensitivity:'base'})||Number(!!b.d.official)-Number(!!a.d.official)||a.i-b.i;
+const ticketLetterPicker=document.createElement('select');ticketLetterPicker.id='ticketLetter';ticketLetterPicker.setAttribute('aria-label','Первая буква предметной области');
+ticketLetterPicker.add(new Option('А–Я: все буквы',''));
+for(const letter of 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'){
+ const n=catalog.filter(d=>ticketLetter(d)===letter).length;
+ const opt=new Option(letter+' ('+n+')',letter);opt.disabled=!n;ticketLetterPicker.add(opt);
+}
+const ticketCountRow=document.createElement('div');ticketCountRow.className='ticket-count-row';$('count').before(ticketCountRow);ticketCountRow.append(ticketLetterPicker,$('count'));
+
 ticketFilter.placeholder='№ билета, название, ключевые слова';
 ticketFilter.setAttribute('aria-label','Найти билет или шаблон');
 ticketFilter.autocomplete='off';
 const ticketInputRow=document.createElement('div');ticketInputRow.className='ticket-input-row';ticketFilter.before(ticketInputRow);ticketInputRow.append(ticketFilter);
 const ticketClear=document.createElement('button');ticketClear.id='ticketClear';ticketClear.type='button';ticketClear.textContent='×';ticketClear.title='Очистить поиск';ticketClear.setAttribute('aria-label','Очистить поиск билетов');ticketInputRow.append(ticketClear);
-const ticketScope=document.createElement('select');ticketScope.id='ticketScope';ticketScope.setAttribute('aria-label','Тип билета');ticketScope.innerHTML='<option value="all">Все 152 варианта</option><option value="official">Официальные (25)</option><option value="template">Учебные шаблоны (127)</option>';ticketCategory.before(ticketScope);
+const ticketScope=document.createElement('select');ticketScope.id='ticketScope';ticketScope.setAttribute('aria-label','Тип билета');ticketScope.innerHTML='<option value="all">Все варианты ('+catalog.length+')</option><option value="official">Официальные ('+catalog.filter(d=>d.official).length+')</option><option value="template">Учебные шаблоны ('+catalog.filter(d=>!d.official).length+')</option><option value="new">Новые по алфавиту ('+catalog.filter(d=>d.practice).length+')</option>';ticketCategory.before(ticketScope);
 const ticketAdvanced=document.createElement('details');ticketAdvanced.className='ticket-advanced';
 ticketAdvanced.innerHTML='<summary>Фильтры и своя область</summary><div class="ticket-advanced-body"></div>';
 ticketCategory.before(ticketAdvanced);ticketAdvanced.lastElementChild.append(ticketScope,ticketCategory,$('custom'));
@@ -86,18 +97,20 @@ const compactTicketMedia=matchMedia('(max-height:430px), (max-width:350px)');
 function ticketFilterLayout(){ticketAdvanced.open=!compactTicketMedia.matches}
 compactTicketMedia.addEventListener('change',ticketFilterLayout);ticketFilterLayout();
 $('catalogDrawerTitle').textContent='Билеты и шаблоны';$('catalogClose').textContent='Назад';
-const ticketHint=document.createElement('div');ticketHint.className='ticket-hint';ticketHint.textContent='Примеры: 22, парк техники, IP-адрес. «Вариант 152» — номер в каталоге.';$('count').before(ticketHint);
+const ticketHint=document.createElement('div');ticketHint.className='ticket-hint';ticketHint.textContent='Примеры: 22, парк техники, IP-адрес. «Вариант 153» — номер в каталоге.';ticketCountRow.before(ticketHint);
 let ticketPosition=-1;
 list=function(){
  const q=ticketFilter.value.trim(),cat=ticketCategory.value;
- const results=findDomains(q,cat).filter(x=>ticketScope.value==='all'||(ticketScope.value==='official'?!!x.d.official:!x.d.official));
+ const results=findDomains(q,cat).filter(x=>(ticketScope.value==='all'||(ticketScope.value==='official'?!!x.d.official:ticketScope.value==='new'?!!x.d.practice:!x.d.official))&&(!ticketLetterPicker.value||ticketLetter(x.d)===ticketLetterPicker.value));
+ if(!q)results.sort(alphaOrder);
+
  $('count').textContent=results.length+' из '+catalog.length+' вариантов';ticketPosition=-1;
  $('domains').innerHTML=results.map(x=>ticketCard(x,q)).join('')||'<p class="muted">Ничего не найдено. Попробуйте другое слово или сбросьте фильтры.</p><button id="ticketReset">Сбросить фильтры</button>';
  ticketClear.disabled=!q;
 };
-ticketFilter.oninput=list;ticketCategory.onchange=list;ticketScope.onchange=list;
+ticketFilter.oninput=list;ticketCategory.onchange=list;ticketScope.onchange=list;ticketLetterPicker.onchange=list;
 ticketClear.onclick=()=>{ticketFilter.value='';list();ticketFilter.focus()};
-$('domains').addEventListener('click',e=>{if(e.target.closest('#ticketReset')){ticketFilter.value='';ticketCategory.value='';ticketScope.value='all';list();ticketFilter.focus()}});
+$('domains').addEventListener('click',e=>{if(e.target.closest('#ticketReset')){ticketFilter.value='';ticketCategory.value='';ticketScope.value='all';ticketLetterPicker.value='';list();ticketFilter.focus()}});
 function ticketKeys(e,container){
  const buttons=[...container.querySelectorAll('button.ticket-result')];if(!buttons.length)return;
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();ticketPosition=Math.max(0,Math.min(buttons.length-1,ticketPosition+(e.key==='ArrowDown'?1:-1)));buttons.forEach((b,i)=>b.classList.toggle('keyboard-choice',i===ticketPosition));buttons[ticketPosition].scrollIntoView({block:'nearest'});}
@@ -111,7 +124,7 @@ globalResults=function(){
  if(!q){box.hidden=true;box.innerHTML='';return}
  const all=findDomains(q),ds=all.slice(0,5),hs=ticketNumber(q)?[]:findHelp(q).slice(0,3);
  box.hidden=false;box.innerHTML='<div class="global-result-head"><span>Результаты поиска</span><button data-clear-global class="quiet">Скрыть ×</button></div>'+(ds.length?'<div class="result-label">Билеты и шаблоны · '+all.length+'</div>'+ds.map(x=>ticketCard(x,q,true)).join('')+'<button id="allTickets" class="ticket-all">Все найденные варианты ('+all.length+')</button>':'')+(hs.length?'<div class="result-label">Справочник</div>'+hs.map(({h,i})=>'<button class="result-row" data-help-open="'+i+'"><span><strong>'+highlight(h.title,q)+'</strong><small>'+E(h.category)+'</small></span></button>').join(''):'')+(!ds.length&&!hs.length?'<p class="muted">Совпадений нет.</p>':'')+(hs.length?'<div class="actions" style="padding:8px"><button data-all-help>Все статьи справочника</button></div>':'');
- const allButton=$('allTickets');if(allButton)allButton.onclick=()=>{ticketCategory.value='';ticketScope.value='all';ticketFilter.value=q;list();box.hidden=true;openCatalog()};
+ const allButton=$('allTickets');if(allButton)allButton.onclick=()=>{ticketCategory.value='';ticketScope.value='all';ticketLetterPicker.value='';ticketFilter.value=q;list();box.hidden=true;openCatalog()};
 };
 globalField.oninput=globalResults;
 globalField.onkeydown=e=>{if(e.key==='Enter'||e.key==='ArrowDown'||e.key==='ArrowUp'){if($('globalResults').querySelector('.ticket-result'))ticketKeys(e,$('globalResults'));else if(e.key==='Enter'){e.preventDefault();openHelp(globalField.value.trim())}}};

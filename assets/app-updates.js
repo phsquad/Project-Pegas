@@ -9,7 +9,7 @@ function editorHasDraft(){const el=$('schemaEditor');return !!el&&el.value!==J(c
 function canAutoApply(){return !labWorker&&!labBusy&&!editorHasDraft()&&!referenceIsOpen()&&!settingsIsOpen()&&!studioIsOpen()&&!catalogIsOpen()&&!document.hidden&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)&&Date.now()-lastInteraction>15000&&Date.now()>deferredUntil}
 function saveUpdateSession(){
  try{localStorage.setItem('basepraktika-v1',J({current,settings:cfg()}))}catch{return false}
- try{sessionStorage.setItem(snapshotKey,J({tab,selectedData,pyTab,labQuery,helpQuery,helpCategory,helpPage,onlyFavorites,search:$('search').value,category:$('category').value,scroll:window.scrollY,draft:tab==='editor'?$('schemaEditor')?.value:null,referenceQuery,referenceCategory,referencePage,referenceOnlyFavorites}));return true}catch{return false}
+ try{sessionStorage.setItem(snapshotKey,J({tab,selectedData,pyTab,labQuery,helpQuery,helpCategory,helpPage,onlyFavorites,search:$('search').value,category:$('category').value,ticketLetter:$('ticketLetter').value,ticketScope:$('ticketScope').value,scroll:window.scrollY,draft:tab==='editor'?$('schemaEditor')?.value:null,referenceQuery,referenceCategory,referencePage,referenceOnlyFavorites}));return true}catch{return false}
 }
 function restoreUpdateSession(){
  let snap;
@@ -20,7 +20,7 @@ function restoreUpdateSession(){
   selectedData=Number(snap.selectedData)||0;pyTab=snap.pyTab;labQuery=snap.labQuery||labQuery;
   helpQuery=snap.helpQuery||'';helpCategory=snap.helpCategory||'';helpPage=Number(snap.helpPage)||0;onlyFavorites=!!snap.onlyFavorites;
   referenceQuery=snap.referenceQuery||'';referenceCategory=snap.referenceCategory||'';referencePage=Number(snap.referencePage)||0;referenceOnlyFavorites=!!snap.referenceOnlyFavorites;$('referenceSearch').value=referenceQuery;
-  $('search').value=snap.search||'';$('category').value=snap.category||'';list();render();
+  $('search').value=snap.search||'';$('category').value=snap.category||'';$('ticketLetter').value=snap.ticketLetter||'';$('ticketScope').value=snap.ticketScope||'all';list();render();
   if(tab==='editor'&&typeof snap.draft==='string'&&$('schemaEditor')){$('schemaEditor').value=snap.draft;buildEditor()}
   requestAnimationFrame(()=>window.scrollTo({top:Number(snap.scroll)||0,behavior:'instant'}));
  }catch(e){console.warn('Восстановление вида:',e)}
