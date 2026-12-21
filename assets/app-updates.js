@@ -2,6 +2,7 @@
 const appRelease=document.documentElement.dataset.release||'local';
 $('uiRelease').textContent=appRelease;
 let releaseRegistration=null, pendingRelease=null, updateInProgress=false, lastCheck=0, lastInteraction=Date.now(), deferredUntil=0, activationRequested=false;
+let cacheLastError='',cacheRecovering=false;
 const snapshotKey='pm11-update-session-v1';
 function updateText(t){$('uiUpdateInfo').textContent='Версия: '+appRelease+' · '+t}
 function showUpdate(t){$('updateBar').hidden=false;$('updateMessage').textContent=t}
@@ -42,7 +43,7 @@ $('updateLater').onclick=()=>{deferredUntil=Date.now()+10*60*1000;$('updateBar')
 for(const ev of ['pointerdown','keydown','input','touchstart'])document.addEventListener(ev,()=>lastInteraction=Date.now(),{passive:true,capture:true});
 for(const k of inputs)$(k).addEventListener('input',()=>persist());
 async function checkAppUpdates(manual=false){
- if(!releaseRegistration){updateText('Офлайн-кэш доступен на HTTPS или localhost');return}
+ if(!releaseRegistration||!navigator.serviceWorker?.controller){if(manual){await recoverOfflineCache();return}if(!window.isSecureContext)updateText('Офлайн-кеш доступен на HTTPS или localhost');return}
  if(!navigator.onLine){updateText('Нет интернета — используется сохранённая версия');return}
  if(updateInProgress||(!manual&&Date.now()-lastCheck<45000))return;
  updateInProgress=true;lastCheck=Date.now();if(manual)updateText('Проверяем обновления…');
@@ -56,17 +57,22 @@ if('serviceWorker' in navigator&&window.isSecureContext){
    if(activationRequested){activationRequested=false;location.reload()}
  });
  navigator.serviceWorker.addEventListener('message',e=>{
+  if(e.data?.type==='PM11_CACHE_STATUS'){
+   const m=e.data;if(m.phase==='error'){cacheLastError=String(m.reason||'неизвестная ошибка');updateText('Ошибка кеша: '+cacheLastError+' · Проверьте комплект файлов и повторите.');return}
+   if(m.phase==='install'||m.phase==='refresh'){cacheLastError='';updateText((m.phase==='refresh'?'Обновление кеша: ':'Подготовка офлайн-кеша: ')+Math.round(100*m.done/m.total)+'% ('+m.done+'/'+m.total+')');return}
+   if(m.phase==='verified'){updateText('Файлы проверены; завершаем подготовку…');return}
+  }
   if(e.data?.type==='PM11_UPDATE_DEFERRED'){activationRequested=false;deferredUntil=Date.now()+60000;try{sessionStorage.removeItem(snapshotKey)}catch{}showUpdate('Новая версия готова. Для безопасного обновления закройте другие вкладки PM11 и нажмите «Обновить».');updateText('Ожидание закрытия других вкладок')}
  });
  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
   releaseRegistration=reg;
-  const observe=w=>{if(!w)return;w.addEventListener('statechange',()=>{if(w.state==='installed')setTimeout(discoverWaiting,50);if(w.state==='redundant'&&!reg.waiting)updateText('Не удалось загрузить новую версию; текущая сохранена')})};
+  const observe=w=>{if(!w)return;w.addEventListener('statechange',()=>{if(w.state==='installed')setTimeout(discoverWaiting,50);if(w.state==='redundant'&&!reg.waiting&&!cacheLastError)updateText(reg.active?'Не удалось загрузить новую версию; текущая сохранена':'Установка кеша не завершилась. Нажмите «Сбросить кеш» для повторной попытки.')})};
   reg.addEventListener('updatefound',()=>observe(reg.installing));observe(reg.installing);discoverWaiting();
   navigator.serviceWorker.ready.then(()=>updateText(reg.waiting?'Новая версия готова':'Офлайн-кэш готов'));
   checkAppUpdates();
   setInterval(()=>checkAppUpdates(),60000);
   setInterval(()=>{if(pendingRelease&&canAutoApply())applyRelease(false)},3000);
- }).catch(()=>updateText('Сервис автономной работы недоступен'));
+ }).catch(e=>{cacheLastError=String(e?.message||e);updateText('Ошибка Service Worker: '+cacheLastError+' · Нажмите «Сбросить кеш».')});
  window.addEventListener('online',()=>checkAppUpdates(true));
  window.addEventListener('focus',()=>checkAppUpdates());
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkAppUpdates()});
@@ -74,6 +80,29 @@ if('serviceWorker' in navigator&&window.isSecureContext){
 
 /* A scoped refresh re-downloads only site assets, not user data. */
 let cacheResetInProgress=false;
+async function recoverOfflineCache(){
+ if(cacheRecovering||cacheResetInProgress)return;
+ if(!window.isSecureContext||!('serviceWorker' in navigator)){updateText('Офлайн-режим недоступен: нужен HTTPS или localhost и поддержка Service Worker.');return}
+ if(!navigator.onLine){updateText('Нет интернета. Подключитесь к сети и повторите.');return}
+ cacheRecovering=true;cacheLastError='';$('uiResetCache').disabled=true;$('uiCheckUpdates').disabled=true;
+ updateText('Повторная подготовка офлайн-кеша…');
+ try{
+  // Registration is idempotent and can retry a failed first install. Do not clear storage.
+  let reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});releaseRegistration=reg;
+  if(!reg.installing&&!reg.waiting&&!reg.active)await reg.update();
+  const start=Date.now();
+  while(Date.now()-start<85000){
+   if(navigator.serviceWorker.controller){updateText('Офлайн-кеш готов');return}
+   if(cacheLastError)throw Error(cacheLastError);
+   if(reg.waiting){await reg.waiting.postMessage({type:'PM11_ACTIVATE'});break}
+   if(!reg.installing&&!reg.active&&Date.now()-start>2000)throw Error('установка прервана; проверьте наличие sw.js и всех файлов новой сборки');
+   await new Promise(resolve=>setTimeout(resolve,300));
+  }
+  if(reg.active||reg.waiting){updateText('Файлы готовы. Перезагрузите страницу, чтобы завершить подключение.');return}
+  throw Error('превышено время ожидания; повторите при стабильном соединении');
+ }catch(e){updateText('Ошибка кеша: '+String(e?.message||e)+' · Файлы пользователя сохранены.')}
+ finally{cacheRecovering=false;$('uiResetCache').disabled=false;$('uiCheckUpdates').disabled=false}
+}
 function refreshWorkerFiles(worker){
  return new Promise((resolve,reject)=>{
   const channel=new MessageChannel(),timer=setTimeout(()=>{channel.port1.close();reject(Error('timeout'))},90000);
@@ -84,7 +113,7 @@ function refreshWorkerFiles(worker){
 async function resetAppCache(){
  if(cacheResetInProgress||activationRequested)return;
  if(!navigator.onLine){updateText('Сброс недоступен без интернета. Офлайн-кеш сохранён.');return}
- if(!releaseRegistration||!navigator.serviceWorker.controller){updateText('Дождитесь готовности офлайн-кеша. Требуется HTTPS или localhost.');return}
+ if(!releaseRegistration||!navigator.serviceWorker?.controller){await recoverOfflineCache();return}
  if(labBusy||typeof evidenceBusy!=='undefined'&&evidenceBusy){updateText('Дождитесь завершения операции перед сбросом.');return}
  if(!confirm(labWorker?'Обновить файлы сайта? Скачайте изменённую базу из SQL-песочницы перед сбросом: её данные в памяти будут потеряны. Проекты и скриншоты сохранятся.':'Заново скачать файлы сайта и перезагрузить страницу? Проекты, избранное, настройки и сохранённые скриншоты останутся.'))return;
  if(typeof saveWizard==='function')saveWizard();
@@ -109,7 +138,7 @@ async function resetAppCache(){
   updateText('Кеш обновлён. Перезагрузка…');location.reload();
  }catch(e){
   try{sessionStorage.removeItem(snapshotKey)}catch{}
-  updateText('Не удалось обновить кеш. Сохранённая версия остаётся доступна; попробуйте позже.');
+  updateText('Не удалось обновить кеш: '+String(e?.message||e)+' · Сохранённая версия остаётся доступна.');
  }finally{cacheResetInProgress=false;$('uiResetCache').disabled=false;$('uiCheckUpdates').disabled=false}
 }
 $('uiResetCache').onclick=resetAppCache;
