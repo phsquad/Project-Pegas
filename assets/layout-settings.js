@@ -1,4 +1,4 @@
-const layoutDefaults={theme:'system',font:100,code:100,density:'comfortable',sidebar:290,wrap:false,columns:'auto',formOpen:true};
+const layoutDefaults={theme:'system',font:100,code:100,density:'comfortable',sidebar:290,wrap:false,columns:'auto',formOpen:true,autoSquare:true,squareLimit:720};
 let layoutPrefs={...layoutDefaults,...ultimateRead('layout-v1',{})};
 const settingsDialog=document.createElement('dialog');settingsDialog.id='uiSettings';settingsDialog.setAttribute('aria-labelledby','uiSettingsTitle');
 settingsDialog.innerHTML=`
@@ -11,6 +11,8 @@ settingsDialog.innerHTML=`
 <label>Ширина каталога <output id="uiSidebarValue"></output><input id="uiSidebar" type="range" min="180" max="420" step="10"></label>
 <label>Карточки справочника<select id="uiColumns"><option value="auto">Автоматически</option><option value="single">Одна колонка</option></select></label>
 <label class="settings-check"><input id="uiWrap" type="checkbox">Переносить длинные строки кода</label>
+<label class="settings-check"><input id="uiAutoSquare" type="checkbox">Автоматически открывать панель кода в компактном квадратном окне</label>
+<label>Порог компактного окна<select id="uiSquareLimit"><option value="500">До 500 × 500</option><option value="720">До 720 × 720</option><option value="900">До 900 × 900</option></select></label>
 </div>
 <div class="settings-footer"><button id="resetUiSettings">Сбросить вид</button><button id="uiCheckUpdates">Проверить обновления</button><button id="doneUiSettings" class="primary">Готово</button></div>
 <p id="uiUpdateInfo" class="muted" role="status">Версия: <span id="uiRelease"></span></p>`;
@@ -33,11 +35,12 @@ function applyLayout(){
 function syncLayoutFields(){
  for(const [id,key] of [['uiTheme','theme'],['uiFont','font'],['uiCode','code'],['uiDensity','density'],['uiSidebar','sidebar'],['uiColumns','columns']])$(id).value=layoutPrefs[key];
  $('uiWrap').checked=layoutPrefs.wrap;
+ $('uiAutoSquare').checked=layoutPrefs.autoSquare!==false;$('uiSquareLimit').value=String(layoutPrefs.squareLimit);
  $('uiFontValue').textContent=layoutPrefs.font+'%';$('uiCodeValue').textContent=layoutPrefs.code+'%';$('uiSidebarValue').textContent=layoutPrefs.sidebar+' px';
 }
-function saveLayout(){ultimateWrite('layout-v1',layoutPrefs);applyLayout();syncLayoutFields()}
-for(const [id,key] of [['uiTheme','theme'],['uiFont','font'],['uiCode','code'],['uiDensity','density'],['uiSidebar','sidebar'],['uiColumns','columns'],['uiWrap','wrap']]){
- const el=$(id);el.addEventListener('input',()=>{layoutPrefs[key]=el.type==='checkbox'?el.checked:el.type==='range'?Number(el.value):el.value;saveLayout()})
+function saveLayout(){ultimateWrite('layout-v1',layoutPrefs);applyLayout();syncLayoutFields();document.dispatchEvent(new CustomEvent('pm11-layout-changed'))}
+for(const [id,key] of [['uiTheme','theme'],['uiFont','font'],['uiCode','code'],['uiDensity','density'],['uiSidebar','sidebar'],['uiColumns','columns'],['uiWrap','wrap'],['uiAutoSquare','autoSquare'],['uiSquareLimit','squareLimit']]){
+ const el=$(id);el.addEventListener('input',()=>{layoutPrefs[key]=el.type==='checkbox'?el.checked:(el.type==='range'||key==='squareLimit')?Number(el.value):el.value;saveLayout()})
 }
 systemTheme.addEventListener('change',applyLayout);
 function settingsIsOpen(){return settingsDialog.open}

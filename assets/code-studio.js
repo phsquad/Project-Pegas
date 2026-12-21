@@ -58,6 +58,7 @@ studioDialog.innerHTML=`
 <div class="studio-preview"><pre id="studioCode" class="code studio-code" tabindex="0" aria-label="Просмотр исходного кода"></pre></div>
 <footer class="studio-footer"><span id="studioStatus" role="status">Готово</span><div class="studio-extra"><button id="studioSelect" aria-label="Выделить весь код">Выделить</button><button id="studioDb">SQLite ↓</button><button id="studioZip">ZIP ↓</button></div></footer>`;
 document.body.append(studioDialog);
+let studioOpenMode='manual';
 let studioSelected=ultimateRead('studio-file','full'),studioRaw='',studioPreviousFocus=null,studioScroll=0,studioOverflow='',studioLineWrap=ultimateRead('studio-wrap',true);
 function studioIsOpen(){return studioDialog.open}
 function activeStudioFile(){return studioFiles.find(f=>f.id===studioSelected)||studioFiles[0]}
@@ -71,15 +72,16 @@ function renderStudio(){
  pre.classList.toggle('studio-wrap',studioLineWrap);$('studioWrap').setAttribute('aria-pressed',String(studioLineWrap));
 }
 function studioStatus(s){$('studioStatus').textContent=s}
-function openStudio(id){
+function openStudio(id,mode='manual'){
  if(studioIsOpen())return;
+ studioOpenMode=mode;studioDialog.dataset.openMode=mode;
  if(id&&studioFiles.some(f=>f.id===id))studioSelected=id;
  studioPreviousFocus=document.activeElement;studioScroll=window.scrollY;studioOverflow=document.body.style.overflow;
  studioDialog.showModal();document.body.style.overflow='hidden';renderStudio();$('studioFile').focus({preventScroll:true})
 }
-function closeStudio(){
- if(!studioIsOpen())return;studioDialog.close();document.body.style.overflow=studioOverflow;
- studioPreviousFocus?.focus?.({preventScroll:true});window.scrollTo({top:studioScroll,behavior:'instant'})
+function closeStudio(reason='manual'){
+ if(!studioIsOpen())return;const mode=studioOpenMode;studioDialog.close();document.body.style.overflow=studioOverflow;
+ studioPreviousFocus?.focus?.({preventScroll:true});window.scrollTo({top:studioScroll,behavior:'instant'});studioOpenMode='manual';delete studioDialog.dataset.openMode;document.dispatchEvent(new CustomEvent('pm11-studio-closed',{detail:{reason:reason==='auto'?'auto':'manual',mode}}))
 }
 async function studioCopy(){
  if(!studioRaw)return;
